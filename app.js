@@ -24,3 +24,17 @@ function openViewer(i) { home.hidden = true; viewer.hidden = false; feed.scrollT
 document.getElementById('back').onclick = function () { feed.querySelectorAll('video').forEach(function (v) { v.pause(); }); viewer.hidden = true; home.hidden = false; };
 var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) openViewer(+m[1]);
 });
+
+// Posts come from data/posts.json, edited in /admin.
+fetch('data/posts.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+  var box = document.getElementById('posts'); if (!box) return;
+  var list = (d.posts || []).filter(function (p) { return p && p.title; });
+  if (!list.length) { var e = document.createElement('p'); e.className = 'fz-empty'; e.textContent = 'لا توجد منشورات بعد'; box.appendChild(e); return; }
+  list.forEach(function (p) {
+    var a = document.createElement('article'); a.className = 'fz-post';
+    var h = document.createElement('h4'); h.textContent = p.title; a.appendChild(h);
+    if (p.date) { var t = document.createElement('time'); t.textContent = String(p.date).slice(0, 10); a.appendChild(t); }
+    var b = document.createElement('div'); b.className = 'fz-pbody'; b.textContent = p.body || ''; a.appendChild(b);
+    box.appendChild(a);
+  });
+}).catch(function () {});
