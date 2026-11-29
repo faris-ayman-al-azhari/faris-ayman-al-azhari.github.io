@@ -59,12 +59,16 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   var nav = document.getElementById('links');
   if (nav) {
     var okHost = { facebook_url: /^(www\.|m\.|web\.)?(facebook\.com|fb\.com)$/i, tiktok_url: /^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/i }, labels = { facebook_url: 'فيسبوك', tiktok_url: 'تيك توك' };
+    var same = [];
     ['facebook_url', 'tiktok_url'].forEach(function (k) {
       var u; try { u = new URL(String(d[k] || '').trim()); } catch (e) { return; }
       if (u.protocol !== 'https:' || !okHost[k].test(u.hostname) || u.username || u.password) return;
-      var a = document.createElement('a'); a.href = u.href; a.textContent = labels[k]; a.target = '_blank'; a.rel = 'me noopener noreferrer'; a.className = 'fz-lk'; nav.appendChild(a);
+      var a = document.createElement('a'); a.href = u.href; a.textContent = labels[k]; a.target = '_blank'; a.rel = 'me noopener noreferrer'; a.className = 'fz-lk'; nav.appendChild(a); same.push(u.href);
     });
     if (nav.children.length) nav.hidden = false;
+    // Keep the structured data in step with the same validated links shown on the page.
+    var ld = document.querySelector('script[type="application/ld+json"]');
+    if (ld) { try { var j = JSON.parse(ld.textContent); if (same.length) j.sameAs = same; else delete j.sameAs; ld.textContent = JSON.stringify(j); } catch (e) {} }
   }
   if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
 }).catch(function () {});
