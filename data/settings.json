@@ -1,5 +1,39 @@
 {
   "preview": "/img/og-sq.jpg",
+  "name": "فارس أيمن",
+  "surname": "الأزهري",
+  "name_en": "Faris Ayman Al-Azhari",
   "facebook_url": "https://www.facebook.com/share/19qELrPVsx/",
-  "tiktok_url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN"
+  "tiktok_url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
+  "portrait": "",
+  "logo": "",
+  "layout": {
+    "reset": false,
+    "portrait": {
+      "x": 0,
+      "y": 0,
+      "dx": 0,
+      "dy": 0
+    },
+    "logo": {
+      "x": 0,
+      "y": 0,
+      "dx": 0,
+      "dy": 0
+    },
+    "name": {
+      "x": 0,
+      "y": 0,
+      "dx": 0,
+      "dy": 0
+    }
+  },
+  "hero_color": "#7a1f1f",
+  "accent_color": "#e6c97a",
+  "bg_color": "#f5f9f6",
+  "hero_color2": "",
+  "side_color1": "",
+  "side_color2": "",
+  "order": "videos-first",
+  "blocks": []
 }
