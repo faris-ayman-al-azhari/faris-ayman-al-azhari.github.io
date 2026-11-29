@@ -2,6 +2,7 @@ backend:
   name: github
   repo: faris-ayman-al-azhari/faris-ayman-al-azhari.github.io
   branch: main
+  base_url: https://cms-auth.faris-site.workers.dev
 media_folder: video
 public_folder: video
 locale: ar
