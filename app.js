@@ -19,8 +19,10 @@ reels.forEach(function (r, i) {
   feed.appendChild(a);
 });
 function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHeight) + 1) + ' من ' + reels.length; }
-feed.addEventListener('scroll', function () { upd(); feed.querySelectorAll('video').forEach(function (v, k) { }); });
-function openViewer(i) { home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); }
+function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); } }); }
+var fzT = null;
+feed.addEventListener('scroll', function () { upd(); clearTimeout(fzT); fzT = setTimeout(fzActive, 120); });
+function openViewer(i) { home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); setTimeout(fzActive, 150); }
 document.getElementById('back').onclick = function () { feed.querySelectorAll('video').forEach(function (v) { v.pause(); }); viewer.hidden = true; home.hidden = false; };
 var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) openViewer(+m[1]);
 });
