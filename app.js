@@ -31,7 +31,30 @@ reels.forEach(function (r, i) {
   feed.appendChild(a);
 });
 fzMore([].slice.call(gallery.children), 5, 4, 'المزيد من الفيديوهات', gallery, fzLoad);
-function fzLoad(i) { var vd = feed.children[i] && feed.children[i].querySelector('video'); if (!vd || vd.getAttribute('data-fz')) return; vd.setAttribute('data-fz', '1'); var p = vd.getAttribute('data-poster'); if (p) vd.poster = p; vd.preload = 'metadata'; vd.load(); }
+function fzLoad(i) { if (window.fzAhead) window.fzAhead(); var vd = feed.children[i] && feed.children[i].querySelector('video'); if (!vd || vd.getAttribute('data-fz')) return; vd.setAttribute('data-fz', '1'); var p = vd.getAttribute('data-poster'); if (p) vd.poster = p; vd.preload = 'metadata'; vd.load(); }
+
+// lookahead v7: next AH videos download in the background, one at a time; paused (in-flight transfer cancelled) while the viewer is open.
+(function () {
+  var AH = 4;
+  var q = [], cur = null, paused = false, ready = false, timer = null;
+  function vid(i) { return feed.children[i] && feed.children[i].querySelector('video'); }
+  function shown() { var n = 0; [].slice.call(gallery.children).forEach(function (c) { if (!c.hidden) n++; }); return n; }
+  function next() {
+    if (paused || !ready || cur) return; var i = q.shift(); if (i === undefined) return;
+    var vd = vid(i); if (!vd || vd.getAttribute('data-fz')) return next();
+    cur = { vd: vd, i: i }; look.push(i); vd.setAttribute('data-fz', '1'); var p = vd.getAttribute('data-poster'); if (p) vd.poster = p; vd.preload = 'auto'; vd.load();
+    var done = function () { vd.removeEventListener('canplaythrough', done); vd.removeEventListener('error', done); clearTimeout(timer); if (cur && cur.vd === vd) { cur = null; next(); } };
+    vd.addEventListener('canplaythrough', done); vd.addEventListener('error', done); timer = setTimeout(done, 8000);
+  }
+  function plan() { var s = shown(), keep = []; for (var i = s; i < Math.min(s + AH, reels.length); i++) { var vd = vid(i); if (vd && !vd.getAttribute('data-fz')) keep.push(i); } q = keep; next(); }
+  window.fzAhead = function () { setTimeout(plan, 0); };
+  var look = [];
+  var full = function (v) { return v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.3; };
+  function cancel(vd) { var s = vd.getAttribute('src'); vd.removeAttribute('src'); vd.load(); vd.preload = 'none'; vd.src = s; vd.removeAttribute('data-fz'); }
+  function stopAll() { cur = null; clearTimeout(timer); var act = Math.round(feed.scrollTop / (feed.clientHeight || 1)); look.forEach(function (i) { var vd = vid(i); if (!vd || i === act || !vd.paused || vd.currentTime > 0) return; if (!full(vd)) cancel(vd); }); look = look.filter(function (i) { var vd = vid(i); return vd && vd.getAttribute('data-fz'); }); }
+  new MutationObserver(function () { if (viewer.hidden) { paused = false; plan(); } else { paused = true; q = []; setTimeout(stopAll, 0); } }).observe(viewer, { attributes: true, attributeFilter: ['hidden'] });
+  setTimeout(function () { ready = true; plan(); }, 2500);
+})();
 function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHeight) + 1) + ' من ' + reels.length; }
 function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); if (vd.currentTime > 0) vd.currentTime = 0; } }); }
 var fzT = null;
