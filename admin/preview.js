@@ -23,10 +23,12 @@
   var Look = function (props) {
     var e = props.entry, g = function (k) { return e.getIn(['data', k]); }, ga = props.getAsset;
     var hero = pick(g('hero_color'), '#1f4d3d'), gold = pick(g('accent_color'), '#e6c97a'), bg = pick(g('bg_color'), '#f5f9f6');
+    var s1 = HEX.test(g('side_color1') || '') ? g('side_color1') : '', s2 = HEX.test(g('side_color2') || '') ? g('side_color2') : '';
+    var sideBg = s1 || s2 ? { background: s1 && s2 ? 'linear-gradient(180deg,' + s1 + ',' + s2 + ')' : (s1 || s2), padding: '12px 0', borderRadius: '12px' } : {};
     var postsFirst = g('order') === 'posts-first';
     var videos = html`<div class="fz-vid" key="v" data-key-path="order"><h3 class="fz-sec">الفيديوهات</h3><div class="fz-a"><div class="fz-card fz-g1 fz-big" style=${{ background: '#e9efe9' }}></div><div class="fz-card fz-g2" style=${{ background: '#e9efe9' }}></div><div class="fz-card fz-g3" style=${{ background: '#e9efe9' }}></div></div></div>`;
     var posts = html`<section class="fz-posts" key="p" data-key-path="order"><h3 class="fz-sec">مقالات ومنشورات</h3><p class="fz-empty">منشورات الموقع</p></section>`;
-    var heroFn = function () { return html`<header class="fz-id" style=${HEX.test(g('hero_color') || '') ? { background: hero } : {}}>
+    var heroFn = function () { return html`<header class="fz-id" style=${HEX.test(g('hero_color2') || '') ? { background: 'linear-gradient(135deg,' + hero + ',' + g('hero_color2') + ')' } : HEX.test(g('hero_color') || '') ? { background: hero } : {}}>
           <div class="fz-brand"><div class="fz-logo" data-key-path="logo"><img class="pvlogo" src=${src(g('logo'), '/img/logo.webp', ga)} alt="" /></div><h1 class="pvn">${(g('name') || '').trim() || 'فارس أيمن'} <span class="pvs" style=${{ color: gold }}>${(g('surname') || '').trim() || 'الأزهري'}</span></h1><div class="pvl" lang="en">${(g('name_en') || '').trim() || 'Faris Ayman Al-Azhari'}</div></div>
           <div class="fz-fig" data-key-path="portrait"><img src=${src(g('portrait'), '/img/fares.png', ga)} alt="" /></div>
         </header>`; };
@@ -38,7 +40,7 @@
         <section class="fz-phrase" style=${{ borderColor: gold }}><span>إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ</span></section>
         ${postsFirst ? [posts, videos] : [videos, posts]}
       </main>
-      <div class="pv-desk-wrap"><p class="pv-note">على الكمبيوتر (شاشة عريضة)، مصغّرة:</p><div class="pv-desk" style=${{ width: '520px', zoom: '0.55', margin: '0 auto', borderRadius: '32px', overflow: 'hidden' }}>${heroFn()}</div></div>
+      <div class="pv-desk-wrap" style=${sideBg}><p class="pv-note">على الكمبيوتر (شاشة عريضة)، مصغّرة:</p><div class="pv-desk" style=${{ width: '520px', zoom: '0.55', margin: '0 auto', borderRadius: '32px', overflow: 'hidden' }}>${heroFn()}</div></div>
       <p class="pv-note">معاينة تقريبية للشكل. تظهر التغييرات على الموقع بعد الحفظ.</p>
     </div>`;
   };
