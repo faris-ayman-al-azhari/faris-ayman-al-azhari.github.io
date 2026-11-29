@@ -104,4 +104,22 @@ body{background:#f1f6f2}
 .fz-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 18px 8px}
 .fz-lk{min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid #e6c97a;background:#fff;color:#1f4d3d;font-weight:700;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;box-shadow:0 3px 12px rgba(31,77,61,.07)}
 .fz-lk:focus-visible{outline:3px solid #6e5a22;outline-offset:2px}
-.fz-aff{text-wrap:balance;margin:18px 24px 0;text-align:center;color:#1f4d3d;font-size:17px;font-weight:600;line-height:1.7}
+
+/* hero v2 */
+@font-face{font-family:"FzAmiri";src:url(fonts/Amiri-Regular.woff) format("woff");font-display:swap}
+@font-face{font-family:"FzKufi";font-weight:700;src:url(fonts/K700.woff) format("woff");font-display:swap}
+@font-face{font-family:"FzKufi";font-weight:600;src:url(fonts/K600.woff) format("woff");font-display:swap}
+.fz-id{height:360px;background:radial-gradient(ellipse at 30% 55%,#2a6a54 0%,#1f4d3d 55%,#173b2f 100%)}
+.fz-id::before{content:"";position:absolute;inset:12px;border:1.5px solid rgba(230,201,122,.5);border-radius:28px 28px 36px 36px;z-index:3;pointer-events:none}
+.fz-fig{left:-18px;bottom:0;margin:0;width:235px;height:100%;z-index:1}
+.fz-id .fz-brand{position:absolute;z-index:2;right:32px;top:40px;width:160px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.fz-brand .pvlogo{width:78px;height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));margin-bottom:6px}
+.fz-id .fz-brand h1.pvn{position:static;margin:0;font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-weight:700;font-size:31px;line-height:1.3;color:#f4efe4;white-space:nowrap;right:auto;top:auto}
+.fz-id .fz-brand h1.pvn .pvs{display:block;font-weight:600;font-size:22px;line-height:1.2;color:#e6c97a}
+.fz-brand .pvl{margin-top:10px;white-space:nowrap;font:10px system-ui,sans-serif;letter-spacing:1px;color:rgba(244,239,228,.78);direction:ltr}
+.fz-aff{text-align:center}
+.fz-phrase{font-family:"FzAmiri","Amiri","Noto Naskh Arabic",serif;font-size:25px;line-height:2.05}
+.fz-lk{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-weight:600;font-size:15px}
+@media(max-width:350px){.fz-fig{left:-52px}.fz-id .fz-brand{right:24px;width:140px}.fz-id .fz-brand h1.pvn{font-size:26px}.fz-id .fz-brand h1.pvn .pvs{font-size:19px}.fz-brand .pvlogo{width:66px}.fz-phrase{font-size:22px}}
+.fz-id .fz-brand .fz-logo{width:78px;height:auto;margin:0 0 6px;border-radius:0;background:none;box-shadow:none!important;overflow:visible;display:block}.fz-id .fz-brand .fz-logo img.pvlogo{width:100%;height:auto;max-width:100%;margin:0;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
+.fz-lk{gap:9px}.fz-lk svg{flex:none;display:block}
