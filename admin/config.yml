@@ -75,6 +75,47 @@ collections:
           - { name: tiktok_url, label: رابط تيك توك, widget: string, required: false, hint: "الصق رابط حسابك كاملًا يبدأ بـ https. اتركه فاضي لإخفاء الزر" }
           - { name: portrait, label: صورتك في أعلى الصفحة, widget: image, media_folder: /img, public_folder: /img, required: false }
           - { name: logo, label: اللوجو, widget: image, media_folder: /img, public_folder: /img, required: false }
+          - name: layout
+            label: أماكن الصورة واللوجو والاسم
+            widget: object
+            collapsed: false
+            required: true
+            summary: "أماكن الصورة واللوجو والاسم"
+            fields:
+              - { name: reset, label: "رجّع كل الأماكن للشكل الأصلي", widget: boolean, default: false, required: false, hint: "شغّله واحفظ عشان الصورة واللوجو والاسم يرجعوا لأماكنهم الأصلية. الأرقام تفضل محفوظة لو عايز ترجع لها." }
+              - name: portrait
+                label: مكان الصورة
+                widget: object
+                collapsed: false
+                required: true
+                summary: "مكان الصورة"
+                fields:
+                  - { name: x, label: "تحريك أفقي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب يحرّك لليمين والسالب لليسار. 0 يعني المكان الأصلي." }
+                  - { name: y, label: "تحريك رأسي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب ينزل لتحت والسالب يطلع لفوق." }
+                  - { name: dx, label: "تحريك أفقي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
+                  - { name: dy, label: "تحريك رأسي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
+              - name: logo
+                label: مكان اللوجو
+                widget: object
+                collapsed: false
+                required: true
+                summary: "مكان اللوجو"
+                fields:
+                  - { name: x, label: "تحريك أفقي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب يحرّك لليمين والسالب لليسار. 0 يعني المكان الأصلي." }
+                  - { name: y, label: "تحريك رأسي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب ينزل لتحت والسالب يطلع لفوق." }
+                  - { name: dx, label: "تحريك أفقي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
+                  - { name: dy, label: "تحريك رأسي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
+              - name: name
+                label: مكان الاسم
+                widget: object
+                collapsed: false
+                required: true
+                summary: "مكان الاسم"
+                fields:
+                  - { name: x, label: "تحريك أفقي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب يحرّك لليمين والسالب لليسار. 0 يعني المكان الأصلي." }
+                  - { name: y, label: "تحريك رأسي (كل الشاشات)", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. الموجب ينزل لتحت والسالب يطلع لفوق." }
+                  - { name: dx, label: "تحريك أفقي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
+                  - { name: dy, label: "تحريك رأسي إضافي للكمبيوتر فقط", widget: number, value_type: int, min: -40, max: 40, step: 5, default: 0, required: false, hint: "من -40 لـ 40. يظهر على شاشات الكمبيوتر الكبيرة فقط، وفوق الرقم اللي قبله." }
           - { name: hero_color, label: لون الخلفية العلوية, widget: color, default: "#1f4d3d", required: false }
           - { name: accent_color, label: اللون الذهبي, widget: color, default: "#e6c97a", required: false }
           - { name: bg_color, label: لون خلفية الصفحة, widget: color, default: "#f5f9f6", required: false }
