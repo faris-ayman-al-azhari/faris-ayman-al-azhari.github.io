@@ -125,3 +125,9 @@ body{background:#f1f6f2}
 .fz-lk{gap:9px}.fz-lk svg{flex:none;display:block}
 @media(min-width:561px){html{background:#12302a}body{background:radial-gradient(ellipse at 50% 22%,#2a6a54 0%,#1f4d3d 38%,#173b2f 68%,#0f2a21 100%) fixed}}
 @media(min-width:900px){.fz-fig{left:52px}.fz-id .fz-brand{right:64px}}
+
+.fz-card[hidden],.fz-ph[hidden],.fz-post[hidden]{display:none}
+.fz-morewrap{display:flex;justify-content:center;padding:6px 18px 4px}
+.fz-morewrap[hidden]{display:none}
+.fz-more{min-height:46px;padding:0 28px;border-radius:999px;border:1.5px solid #e6c97a;background:#fff;color:#1f4d3d;font:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 3px 12px rgba(31,77,61,.07);font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif}
+.fz-more:focus-visible{outline:3px solid #6e5a22;outline-offset:2px}
