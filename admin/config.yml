@@ -41,3 +41,12 @@ collections:
               - { name: title, label: العنوان, widget: string }
               - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
               - { name: body, label: النص, widget: text }
+  - name: settings
+    label: إعدادات الموقع
+    files:
+      - name: preview
+        label: صورة معاينة اللينك
+        file: data/settings.json
+        format: json
+        fields:
+          - { name: preview, label: صورة معاينة اللينك (واتساب وغيره), widget: image, media_folder: /img, public_folder: /img }
