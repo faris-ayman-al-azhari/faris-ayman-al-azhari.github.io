@@ -17,6 +17,7 @@ collections:
           - name: videos
             label: الفيديوهات
             widget: list
+            required: false
             label_singular: فيديو
             summary: "{{fields.title}}"
             fields:
