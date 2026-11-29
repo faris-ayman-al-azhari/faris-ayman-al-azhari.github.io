@@ -1,3 +1,14 @@
+// Progressive reveal: show the first few items, and a button that adds more each press. Order is never changed.
+function fzMore(items, first, step, label, after) {
+  if (!items || items.length <= first || !after || !after.parentNode) return;
+  var shown = first;
+  items.forEach(function (x, i) { if (i >= first) x.hidden = true; });
+  var wrap = document.createElement('div'); wrap.className = 'fz-morewrap';
+  var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fz-more'; btn.textContent = label;
+  btn.onclick = function () { var end = Math.min(items.length, shown + step); for (var i = shown; i < end; i++) items[i].hidden = false; shown = end; if (shown >= items.length) wrap.hidden = true; };
+  wrap.appendChild(btn); after.parentNode.insertBefore(wrap, after.nextSibling);
+}
+
 // Videos come from data/videos.json, which the admin page (/admin) edits.
 fetch('data/videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
   var classes = ['fz-g1', 'fz-g2', 'fz-g3'];
@@ -18,6 +29,7 @@ reels.forEach(function (r, i) {
   else { a.appendChild(el('span', 'fz-soon', 'الفيديو قريبًا')); a.appendChild(el('h2', '', r.t)); }
   feed.appendChild(a);
 });
+fzMore([].slice.call(gallery.children), 5, 4, 'المزيد من الفيديوهات', gallery);
 function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHeight) + 1) + ' من ' + reels.length; }
 function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); } }); }
 var fzT = null;
@@ -41,6 +53,7 @@ fetch('data/posts.json', { cache: 'no-cache' }).then(function (r) { return r.jso
     var b = document.createElement('div'); b.className = 'fz-pbody'; b.textContent = p.body || ''; a.appendChild(b);
     box.appendChild(a);
   });
+  fzMore([].slice.call(box.querySelectorAll('.fz-post')), 4, 4, 'المزيد من المنشورات', box.lastElementChild);
 }).catch(function () {});
 
 // Look settings come from data/settings.json, edited in /admin. Every value is optional and checked; anything missing or invalid leaves the default look.
@@ -121,6 +134,7 @@ fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.js
     b.onclick = function () { openP(i); };
     grid.appendChild(b);
   });
+  fzMore([].slice.call(grid.querySelectorAll('.fz-ph')), 4, 4, 'المزيد من الصور', grid);
   function show(i) { cur = (i + list.length) % list.length; var p = list[cur]; img.src = p.src; img.alt = p.cap; cap.textContent = p.cap; cnt.textContent = (cur + 1) + ' من ' + list.length; dl.href = p.src; dl.setAttribute('download', decodeURIComponent(p.src.split('/').pop())); document.getElementById('lbprev').hidden = document.getElementById('lbnext').hidden = list.length < 2; }
   var scrollY0 = 0;
   function openP(i) { if (!(history.state && history.state.fzp)) history.pushState({ fzp: 1 }, ''); scrollY0 = window.scrollY; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; }
