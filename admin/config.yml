@@ -130,3 +130,23 @@ collections:
             options:
               - { label: الفيديوهات أولًا ثم المنشورات, value: videos-first }
               - { label: المنشورات أولًا ثم الفيديوهات, value: posts-first }
+          - name: blocks
+            label: "ترتيب عناصر الصفحة تحت الصورة (اختياري)"
+            widget: list
+            label_singular: عنصر
+            default: []
+            required: false
+            collapsed: false
+            add_to_top: false
+            hint: "فاضي = الترتيب الحالي. لو عايز تغيّر: ضيف العناصر بالترتيب اللي تحبه من فوق لتحت، واستخدم سهم فوق أو تحت على كل عنصر لتغيير مكانه. أي عنصر مش مكتوب هنا هيفضل بعد المكتوبين بترتيبه الحالي. بيشتغل على الموبايل والكمبيوتر."
+            field:
+              name: block
+              label: العنصر
+              widget: select
+              options:
+                - { label: سطر الكلية, value: aff }
+                - { label: الآية, value: phrase }
+                - { label: أزرار فيسبوك وتيك توك, value: links }
+                - { label: الفيديوهات, value: videos }
+                - { label: الصور, value: photos }
+                - { label: المقالات والمنشورات, value: posts }

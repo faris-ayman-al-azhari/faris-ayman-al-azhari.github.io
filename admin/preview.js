@@ -28,6 +28,15 @@
     var postsFirst = g('order') === 'posts-first';
     var videos = html`<div class="fz-vid" key="v" data-key-path="order"><h3 class="fz-sec">الفيديوهات</h3><div class="fz-a"><div class="fz-card fz-g1 fz-big" style=${{ background: '#e9efe9' }}></div><div class="fz-card fz-g2" style=${{ background: '#e9efe9' }}></div><div class="fz-card fz-g3" style=${{ background: '#e9efe9' }}></div></div></div>`;
     var posts = html`<section class="fz-posts" key="p" data-key-path="order"><h3 class="fz-sec">مقالات ومنشورات</h3><p class="fz-empty">منشورات الموقع</p></section>`;
+    var aff = html`<p class="fz-aff" key="a" data-key-path="blocks" style=${{ textAlign: 'center' }}>كلية أصول الدين والدعوة، جامعة الأزهر</p>`;
+    var phrase = html`<section class="fz-phrase" key="h" data-key-path="blocks" style=${{ borderColor: gold }}><span>إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ</span></section>`;
+    var links = html`<nav class="fz-links" key="l" data-key-path="blocks"><a class="fz-lk">فيسبوك</a><a class="fz-lk">تيك توك</a></nav>`;
+    var photos = html`<section class="fz-photos" key="f" data-key-path="blocks"><h3 class="fz-sec">الصور</h3><div class="fz-pg"><p class="fz-empty">الصور</p></div></section>`;
+    var items = { aff: aff, phrase: phrase, links: links, videos: videos, photos: photos, posts: posts };
+    var rawB = g('blocks'), listB = rawB && rawB.toJS ? rawB.toJS() : (Array.isArray(rawB) ? rawB : []);
+    var baseSeq = postsFirst ? ['aff', 'phrase', 'links', 'posts', 'photos', 'videos'] : ['aff', 'phrase', 'links', 'videos', 'photos', 'posts'], seen = {}, seq = [];
+    listB.forEach(function (k) { if (items[k] && !seen[k]) { seen[k] = 1; seq.push(k); } });
+    baseSeq.forEach(function (k) { if (!seen[k]) seq.push(k); });
     var heroFn = function () { return html`<header class="fz-id" style=${HEX.test(g('hero_color2') || '') ? { background: 'linear-gradient(135deg,' + hero + ',' + g('hero_color2') + ')' } : HEX.test(g('hero_color') || '') ? { background: hero } : {}}>
           <div class="fz-brand"><div class="fz-logo" data-key-path="logo"><img class="pvlogo" src=${src(g('logo'), '/img/logo.webp', ga)} alt="" /></div><h1 class="pvn">${(g('name') || '').trim() || 'فارس أيمن'} <span class="pvs" style=${{ color: gold }}>${(g('surname') || '').trim() || 'الأزهري'}</span></h1><div class="pvl" lang="en">${(g('name_en') || '').trim() || 'Faris Ayman Al-Azhari'}</div></div>
           <div class="fz-fig" data-key-path="portrait"><img src=${src(g('portrait'), '/img/fares.png', ga)} alt="" /></div>
@@ -37,8 +46,7 @@
     return html`<div dir="rtl" style=${{ background: bg, minHeight: '100%' }}><style>${mvStyle + deskCss}</style>
       <main class="fz-wrap" style=${{ background: bg, minHeight: 0 }}>
         ${heroFn()}
-        <section class="fz-phrase" style=${{ borderColor: gold }}><span>إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ</span></section>
-        ${postsFirst ? [posts, videos] : [videos, posts]}
+        ${seq.map(function (k) { return items[k]; })}
       </main>
       <div class="pv-desk-wrap" style=${sideBg}><p class="pv-note">على الكمبيوتر (شاشة عريضة)، مصغّرة:</p><div class="pv-desk" style=${{ width: '520px', zoom: '0.55', margin: '0 auto', borderRadius: '32px', overflow: 'hidden' }}>${heroFn()}</div></div>
       <p class="pv-note">معاينة تقريبية للشكل. تظهر التغييرات على الموقع بعد الحفظ.</p>
