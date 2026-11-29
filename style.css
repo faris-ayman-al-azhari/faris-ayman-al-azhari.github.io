@@ -124,3 +124,4 @@ body{background:#f1f6f2}
 .fz-id .fz-brand .fz-logo{width:78px;height:auto;margin:0 0 6px;border-radius:0;background:none;box-shadow:none!important;overflow:visible;display:block}.fz-id .fz-brand .fz-logo img.pvlogo{width:100%;height:auto;max-width:100%;margin:0;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
 .fz-lk{gap:9px}.fz-lk svg{flex:none;display:block}
 @media(min-width:561px){html{background:#12302a}body{background:radial-gradient(ellipse at 50% 22%,#2a6a54 0%,#1f4d3d 38%,#173b2f 68%,#0f2a21 100%) fixed}}
+@media(min-width:900px){.fz-fig{left:52px}.fz-id .fz-brand{right:64px}}
