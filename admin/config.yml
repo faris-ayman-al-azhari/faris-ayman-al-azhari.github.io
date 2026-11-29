@@ -1,0 +1,25 @@
+backend:
+  name: github
+  repo: faris-ayman-al-azhari/faris-ayman-al-azhari.github.io
+  branch: main
+media_folder: video
+public_folder: video
+locale: ar
+collections:
+  - name: site
+    label: الفيديوهات
+    files:
+      - name: videos
+        label: قائمة الفيديوهات
+        file: data/videos.json
+        format: json
+        fields:
+          - name: videos
+            label: الفيديوهات
+            widget: list
+            label_singular: فيديو
+            summary: "{{fields.title}}"
+            fields:
+              - { name: title, label: العنوان, widget: string }
+              - { name: file, label: ملف الفيديو mp4, widget: file, required: false }
+              - { name: poster, label: صورة الغلاف, widget: image, required: false }
