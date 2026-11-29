@@ -73,3 +73,11 @@ body{background:#f1f6f2}
 
 .fz-logo img{height:100px;width:auto;max-width:none;display:block}
 .fz-logo{background-image:none}
+
+.fz-posts{background:#fff;margin-top:12px;border-radius:28px;padding:6px 0 28px;box-shadow:0 -6px 24px rgba(31,77,61,.06)}
+.fz-posts .fz-sec{margin-top:18px}
+.fz-empty{margin:4px 22px;color:#6b7d73;font-size:15px}
+.fz-post{margin:0 18px 14px;padding:16px 16px 14px;border:1px solid rgba(31,77,61,.14);border-radius:20px;background:#fbfdfb}
+.fz-post h4{margin:0 0 4px;font-size:19px;color:#17332a}
+.fz-post time{display:block;margin-bottom:8px;font-size:13px;color:#6b7d73}
+.fz-pbody{white-space:pre-wrap;line-height:1.9;font-size:16px;color:#26413a;overflow-wrap:anywhere}
