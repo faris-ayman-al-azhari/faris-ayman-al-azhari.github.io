@@ -17,8 +17,8 @@
     var posts = html`<section class="fz-posts" key="p" data-key-path="order"><h3 class="fz-sec">مقالات ومنشورات</h3><p class="fz-empty">منشورات الموقع</p></section>`;
     return html`<div dir="rtl" style=${{ background: bg, minHeight: '100%' }}>
       <main class="fz-wrap" style=${{ background: bg, minHeight: 0 }}>
-        <header class="fz-id" style=${{ background: hero }}>
-          <div class="fz-brand"><div class="fz-logo" data-key-path="logo" style=${{ boxShadow: '0 0 0 3px ' + gold + ',0 0 0 5px ' + hero + ',0 0 0 6px rgba(230,201,122,.6)' }}><img src=${src(g('logo'), '/img/logo.webp', ga)} alt="" /></div><h1>${(g('name') || '').trim() || 'فارس أيمن'} <span style=${{ color: gold }}>${(g('surname') || '').trim() || 'الأزهري'}</span></h1></div>
+        <header class="fz-id" style=${HEX.test(g('hero_color') || '') ? { background: hero } : {}}>
+          <div class="fz-brand"><div class="fz-logo" data-key-path="logo"><img class="pvlogo" src=${src(g('logo'), '/img/logo.webp', ga)} alt="" /></div><h1 class="pvn">${(g('name') || '').trim() || 'فارس أيمن'} <span class="pvs" style=${{ color: gold }}>${(g('surname') || '').trim() || 'الأزهري'}</span></h1><div class="pvl" lang="en">${(g('name_en') || '').trim() || 'Faris Ayman Al-Azhari'}</div></div>
           <div class="fz-fig" data-key-path="portrait"><img src=${src(g('portrait'), '/img/fares.png', ga)} alt="" /></div>
         </header>
         <section class="fz-phrase" style=${{ borderColor: gold }}><span>إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ</span></section>
