@@ -50,6 +50,15 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   if (hex.test(d.hero_color || '')) css += '.fz-id{background:' + d.hero_color + '!important}';
   if (hex.test(d.accent_color || '')) css += '.fz-id .fz-brand h1 span{color:' + d.accent_color + '!important}.fz-logo{box-shadow:0 0 0 3px ' + d.accent_color + ',0 0 0 5px ' + (hex.test(d.hero_color || '') ? d.hero_color : '#1f4d3d') + '!important}.fz-phrase{border-color:' + d.accent_color + '!important}';
   if (hex.test(d.bg_color || '')) css += 'html,body{background:' + d.bg_color + '!important}.fz-wrap{background:' + d.bg_color + '!important}';
+  var LY = d.layout && typeof d.layout === 'object' && d.layout.reset !== true ? d.layout : {};
+  function nm0(v) { v = Number(v); return isFinite(v) ? Math.max(-40, Math.min(40, Math.round(v))) : 0; }
+  function mv(sel, o) {
+    o = o && typeof o === 'object' ? o : {}; var x = nm0(o.x), y = nm0(o.y), dx = nm0(o.dx), dy = nm0(o.dy), c = '';
+    if (x || y) c += sel + '{translate:' + x + 'px ' + y + 'px}';
+    if (dx || dy) c += '@media(min-width:900px){' + sel + '{translate:' + (x + dx) + 'px ' + (y + dy) + 'px}}';
+    return c;
+  }
+  css += mv('.fz-fig', LY.portrait) + mv('.fz-id .fz-brand .fz-logo', LY.logo) + mv('.fz-brand h1.pvn,.fz-brand .pvl', LY.name);
   if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
   if (img.test(d.portrait || '')) { var p = document.querySelector('.fz-fig img'); if (p) p.src = d.portrait; }
   if (img.test(d.logo || '')) { var l = document.querySelector('.fz-logo img'); if (l) l.src = d.logo; }
