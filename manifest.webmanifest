@@ -1,0 +1,13 @@
+{
+  "name": "فارس أيمن الأزهري",
+  "short_name": "فارس أيمن",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/img/og-sq.jpg",
+      "sizes": "600x600",
+      "type": "image/jpeg"
+    }
+  ]
+}
