@@ -21,9 +21,9 @@ collections:
             label_singular: فيديو
             summary: "{{fields.title}}"
             fields:
-              - { name: title, label: العنوان, widget: string }
-              - { name: file, label: ملف الفيديو mp4, widget: file, required: false }
-              - { name: poster, label: صورة الغلاف, widget: image, required: false }
+              - { name: title, label: العنوان, widget: string, hint: الاسم اللي يظهر للزائر على الفيديو }
+              - { name: file, label: ملف الفيديو mp4, widget: file, required: false, hint: اختار ملف الفيديو من جهازك، وبعدها اضغط حفظ }
+              - { name: poster, label: صورة الغلاف, widget: image, required: false, hint: الصورة اللي تظهر على كارت الفيديو قبل التشغيل }
   - name: photos
     label: الصور
     files:
@@ -39,8 +39,8 @@ collections:
             label_singular: صورة
             summary: "{{fields.caption}}"
             fields:
-              - { name: image, label: الصورة, widget: image, media_folder: /photos, public_folder: /photos }
-              - { name: caption, label: وصف الصورة, widget: text, required: false }
+              - { name: image, label: الصورة, widget: image, media_folder: /photos, public_folder: /photos, hint: اختار الصورة من جهازك، ولتغييرها اختار صورة تانية }
+              - { name: caption, label: وصف الصورة, widget: text, required: false, hint: يظهر تحت الصورة عند فتحها }
   - name: posts
     label: مقالات ومنشورات
     files:
