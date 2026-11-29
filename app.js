@@ -59,14 +59,14 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
 }).catch(function () {});
 
-// Photos come from data/photos.json, edited in /admin. The section stays hidden until there is at least one photo.
+// Photos come from data/photos.json, edited in /admin. The section always shows; with no photos it shows an empty message.
 fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
   var ok = /^\/?(photos|img)\/[^?#\\]+$/;
   var list = (d.photos || []).filter(function (p) { return p && typeof p.image === 'string' && ok.test(p.image) && p.image.indexOf('..') < 0; }).map(function (p) { var s = p.image.charAt(0) === '/' ? p.image : '/' + p.image; return { src: s, cap: String(p.caption || '') }; });
   if (!list.length) return;
   var sec = document.getElementById('photosec'), grid = document.getElementById('photos'), lb = document.getElementById('lb'), home = document.getElementById('home'),
       img = document.getElementById('lbimg'), cap = document.getElementById('lbcap'), cnt = document.getElementById('lbcount'), dl = document.getElementById('lbdl'), cur = 0;
-  sec.hidden = false;
+  var emp = document.getElementById('photoempty'); if (emp) emp.remove();
   list.forEach(function (p, i) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'fz-ph';
     var im = document.createElement('img'); im.src = p.src; im.alt = p.cap; im.loading = 'lazy'; b.appendChild(im);

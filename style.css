@@ -100,3 +100,4 @@ body{background:#f1f6f2}
 .fz-cap{flex:none;margin:0;padding:14px 20px 26px;font-size:17px;line-height:1.8;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
 .fz-cap:empty{display:none}
 .fz-vdl{position:absolute;z-index:3;top:14px;left:14px;min-height:40px;padding:0 16px;border-radius:999px;background:#e6c97a;color:#17332a;font-weight:700;font-size:15px;display:inline-flex;align-items:center;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.fz-pg .fz-empty{grid-column:1/-1;margin:4px 4px}
