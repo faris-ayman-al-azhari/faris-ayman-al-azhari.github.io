@@ -1,17 +1,17 @@
 {
   "videos": [
     {
+      "title": "إيه اللي مانعك؟",
+      "file": "/video/salawat.mp4",
+      "poster": "/video/salawat.jpg"
+    },
+    {
       "title": "مش مجرد كرسي",
       "file": "video/transit.mp4",
       "poster": "video/transit.jpg"
     },
     {
       "title": "غضّ البصر",
-      "file": "",
-      "poster": ""
-    },
-    {
-      "title": "إيه اللي مانعك؟",
       "file": "",
       "poster": ""
     }
