@@ -70,6 +70,8 @@ collections:
           - { name: preview, label: صورة معاينة اللينك (واتساب وغيره), widget: image, media_folder: /img, public_folder: /img, required: false }
           - { name: name, label: الاسم (السطر الأول), widget: string, default: فارس أيمن, required: false }
           - { name: surname, label: الاسم (السطر الذهبي), widget: string, default: الأزهري, required: false }
+          - { name: facebook_url, label: رابط فيسبوك, widget: string, required: false, hint: "الصق رابط صفحتك كاملًا يبدأ بـ https. اتركه فاضي لإخفاء الزر" }
+          - { name: tiktok_url, label: رابط تيك توك, widget: string, required: false, hint: "الصق رابط حسابك كاملًا يبدأ بـ https. اتركه فاضي لإخفاء الزر" }
           - { name: portrait, label: صورتك في أعلى الصفحة, widget: image, media_folder: /img, public_folder: /img, required: false }
           - { name: logo, label: اللوجو, widget: image, media_folder: /img, public_folder: /img, required: false }
           - { name: hero_color, label: لون الخلفية العلوية, widget: color, default: "#1f4d3d", required: false }
