@@ -104,3 +104,4 @@ body{background:#f1f6f2}
 .fz-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 18px 8px}
 .fz-lk{min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid #e6c97a;background:#fff;color:#1f4d3d;font-weight:700;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;box-shadow:0 3px 12px rgba(31,77,61,.07)}
 .fz-lk:focus-visible{outline:3px solid #6e5a22;outline-offset:2px}
+.fz-aff{text-wrap:balance;margin:18px 24px 0;text-align:center;color:#1f4d3d;font-size:17px;font-weight:600;line-height:1.7}
