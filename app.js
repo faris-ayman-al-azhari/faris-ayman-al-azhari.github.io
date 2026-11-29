@@ -50,9 +50,39 @@ function fzLoad(i) { if (window.fzAhead) window.fzAhead(); var vd = feed.childre
   window.fzAhead = function () { setTimeout(plan, 0); };
   var look = [];
   var full = function (v) { return v.duration && v.buffered.length && v.buffered.end(v.buffered.length - 1) >= v.duration - 0.3; };
+  function bufEnd(v) { var m = 0; for (var k = 0; k < v.buffered.length; k++) m = Math.max(m, v.buffered.end(k)); return m; }
   function cancel(vd) { var s = vd.getAttribute('src'); vd.removeAttribute('src'); vd.load(); vd.preload = 'none'; vd.src = s; vd.removeAttribute('data-fz'); }
-  function stopAll() { cur = null; clearTimeout(timer); var act = Math.round(feed.scrollTop / (feed.clientHeight || 1)); look.forEach(function (i) { var vd = vid(i); if (!vd || i === act || !vd.paused || vd.currentTime > 0) return; if (!full(vd)) cancel(vd); }); look = look.filter(function (i) { var vd = vid(i); return vd && vd.getAttribute('data-fz'); }); }
-  new MutationObserver(function () { if (viewer.hidden) { paused = false; plan(); } else { paused = true; q = []; setTimeout(stopAll, 0); } }).observe(viewer, { attributes: true, attributeFilter: ['hidden'] });
+  function stopAll() { cur = null; clearTimeout(timer); var act = Math.round(feed.scrollTop / (feed.clientHeight || 1)); look.forEach(function (i) { var vd = vid(i); if (!vd || i === act || !vd.paused || vd.currentTime > 0) return; if (!full(vd) && bufEnd(vd) < 10) cancel(vd); }); look = look.filter(function (i) { var vd = vid(i); return vd && vd.getAttribute('data-fz'); }); }
+  
+  // v8: while the viewer is open keep fetching, nearest next video first, then farther ones one after another.
+  // New fetches start only when the playing video has a healthy buffer, so the current video is never starved by a lookahead.
+  var wt = null;
+  function ahead(vd) { var t = vd.currentTime; for (var k = 0; k < vd.buffered.length; k++) { if (vd.buffered.start(k) <= t + 0.3 && vd.buffered.end(k) >= t) return vd.buffered.end(k) - t; } return 0; }
+  function healthy(vd) { return vd.readyState >= 3 && (ahead(vd) >= 5 || full(vd)); }
+  function bufReady(vd) { return full(vd) || ahead(vd) >= 12; }
+  var backoff = 0, lastAct = -1;
+  // the playing video is starving: drop background downloads that are still in flight (finished ones keep their buffer) and wait before trying again
+  function shed(act) { var hit = false; feed.querySelectorAll('video').forEach(function (v, i) { if (i !== act && v.networkState === 2 && v.paused && !full(v)) { cancel(v); v.removeAttribute('data-fw'); hit = true; } }); if (hit) backoff = Date.now() + 10000; }
+  feed.addEventListener('waiting', function (e) { if (viewer.hidden) return; var act = Math.round(feed.scrollTop / (feed.clientHeight || 1)), vd = vid(act); if (e.target === vd) shed(act); }, true);
+  function tick() {
+    if (viewer.hidden) return;
+    var act = Math.round(feed.scrollTop / (feed.clientHeight || 1)), cv = vid(act);
+    if (act !== lastAct) { lastAct = act; shed(act); backoff = Math.max(backoff, Date.now() + 3000); }
+    if (cv && cv.getAttribute('src') && !healthy(cv)) { if (cv.readyState < 3 || ahead(cv) < 2) shed(act); return; }
+    if (Date.now() < backoff) return;
+    if (cv && cv.networkState === 2 && !full(cv)) return; // the playing video is still pulling data: only use the link once it has gone idle
+    var order = [act + 1, act + 2, act + 3, act + 4, act - 1];
+    for (var k = 0; k < order.length; k++) {
+      var i = order[k]; if (i < 0 || i >= reels.length) continue; var vd = vid(i); if (!vd || !vd.getAttribute('src')) continue;
+      var st = +vd.getAttribute('data-fw') || 0;
+      if (!st) { vd.setAttribute('data-fw', String(Date.now())); vd.setAttribute('data-fz', '1'); var p = vd.getAttribute('data-poster'); if (p && !vd.poster) vd.poster = p; vd.preload = 'auto'; if (bufEnd(vd) < 1) vd.load(); look.push(i); return; }
+      if (!bufReady(vd) && Date.now() - st < 12000) return;
+    }
+  }
+  new MutationObserver(function () {
+    if (viewer.hidden) { clearInterval(wt); wt = null; paused = false; plan(); }
+    else { paused = true; q = []; setTimeout(stopAll, 0); clearInterval(wt); lastAct = -1; wt = setInterval(tick, 600); setTimeout(tick, 300); }
+  }).observe(viewer, { attributes: true, attributeFilter: ['hidden'] });
   setTimeout(function () { ready = true; plan(); }, 2500);
 })();
 function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHeight) + 1) + ' من ' + reels.length; }
