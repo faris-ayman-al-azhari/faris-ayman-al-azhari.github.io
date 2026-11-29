@@ -1,0 +1,15 @@
+{
+  "videos": [
+    {
+      "title": "كبير السن",
+      "file": "video/transit.mp4",
+      "poster": "video/transit.jpg"
+    },
+    {
+      "title": "غضّ البصر"
+    },
+    {
+      "title": "إيه اللي مانعك؟"
+    }
+  ]
+}
