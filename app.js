@@ -92,6 +92,18 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
     if (ld) { try { var j = JSON.parse(ld.textContent); if (same.length) j.sameAs = same; else delete j.sameAs; ld.textContent = JSON.stringify(j); } catch (e) {} }
   }
   if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
+  if (Array.isArray(d.blocks) && d.blocks.length) {
+    try {
+      var sel = { aff: '.fz-aff', phrase: '#phrase', links: '#links', videos: '.fz-vid', photos: '#photosec', posts: '.fz-posts' }, mainEl = document.getElementById('home'), heroEl = mainEl && mainEl.querySelector('.fz-id');
+      if (mainEl && heroEl) {
+        var all = Object.keys(sel).map(function (k) { return { k: k, el: mainEl.querySelector(sel[k]) }; }).filter(function (x) { return x.el; });
+        var chosen = [], seenK = {};
+        d.blocks.forEach(function (k) { if (sel[k] && !seenK[k]) { seenK[k] = 1; var f = all.filter(function (x) { return x.k === k; })[0]; if (f) chosen.push(f); } });
+        var seq = chosen.concat(all.filter(function (x) { return !seenK[x.k]; })), cur = heroEl;
+        seq.forEach(function (x) { mainEl.insertBefore(x.el, cur.nextSibling); cur = x.el; });
+      }
+    } catch (e) {}
+  }
 }).catch(function () {});
 
 // Photos come from data/photos.json, edited in /admin. The section always shows; with no photos it shows an empty message.
