@@ -56,6 +56,16 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   var h1 = document.querySelector('.fz-brand h1'), nm = String(d.name || '').trim(), sn = String(d.surname || '').trim();
   if (h1 && nm && nm.length <= 40 && nm !== 'فارس أيمن' && h1.firstChild) h1.firstChild.nodeValue = nm + ' ';
   if (h1 && sn && sn.length <= 40 && sn !== 'الأزهري' && h1.querySelector('span')) h1.querySelector('span').textContent = sn;
+  var nav = document.getElementById('links');
+  if (nav) {
+    var okHost = { facebook_url: /^(www\.|m\.|web\.)?(facebook\.com|fb\.com)$/i, tiktok_url: /^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/i }, labels = { facebook_url: 'فيسبوك', tiktok_url: 'تيك توك' };
+    ['facebook_url', 'tiktok_url'].forEach(function (k) {
+      var u; try { u = new URL(String(d[k] || '').trim()); } catch (e) { return; }
+      if (u.protocol !== 'https:' || !okHost[k].test(u.hostname) || u.username || u.password) return;
+      var a = document.createElement('a'); a.href = u.href; a.textContent = labels[k]; a.target = '_blank'; a.rel = 'me noopener noreferrer'; a.className = 'fz-lk'; nav.appendChild(a);
+    });
+    if (nav.children.length) nav.hidden = false;
+  }
   if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
 }).catch(function () {});
 
