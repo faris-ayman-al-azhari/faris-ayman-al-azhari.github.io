@@ -142,6 +142,49 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
       }
     } catch (e) {}
   }
+  // Extra sections added from the admin: title, text, optional picture and link. Placed after the chosen block, or at the end.
+  try {
+    var mainX = document.getElementById('home'), selX = { aff: '.fz-aff', phrase: '#phrase', links: '#links', videos: '.fz-vid', photos: '#photosec', posts: '.fz-posts' };
+    if (mainX && Array.isArray(d.extra_sections)) {
+      var lastAfter = {};
+      d.extra_sections.slice(0, 12).forEach(function (x) {
+        if (!x || typeof x !== 'object') return;
+        var t = String(x.title || '').trim().slice(0, 80), tx = String(x.text || '').trim().slice(0, 4000);
+        if (!t && !tx) return;
+        var sec = document.createElement('section'); sec.className = 'fz-custom';
+        if (t) { var h = document.createElement('h3'); h.className = 'fz-sec'; h.textContent = t; sec.appendChild(h); }
+        if (img.test(String(x.image || ''))) { var im = document.createElement('img'); im.className = 'fz-cimg'; im.src = x.image; im.alt = t; im.loading = 'lazy'; sec.appendChild(im); }
+        if (tx) tx.split(/\n{2,}/).forEach(function (para) { var p = document.createElement('p'); p.className = 'fz-ctext'; p.textContent = para.trim(); sec.appendChild(p); });
+        var lu; try { lu = new URL(String(x.link_url || '').trim()); } catch (e) { lu = null; }
+        if (lu && lu.protocol === 'https:' && !lu.username && !lu.password) { var a = document.createElement('a'); a.className = 'fz-clink'; a.href = lu.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = String(x.link_label || '').trim().slice(0, 40) || 'فتح الرابط'; sec.appendChild(a); }
+        var key = selX[x.after] ? x.after : 'end', anchor = lastAfter[key] || (key === 'end' ? mainX.lastElementChild : mainX.querySelector(selX[key]));
+        if (!anchor || !anchor.parentNode) anchor = mainX.lastElementChild;
+        anchor.parentNode.insertBefore(sec, anchor.nextSibling); lastAfter[key] = sec;
+      });
+      var cs = document.createElement('style'); cs.textContent = '.fz-custom{background:#fff;margin-top:12px;border-radius:28px;padding:6px 22px 26px;box-shadow:0 -6px 24px rgba(31,77,61,.06)}.fz-custom .fz-sec{margin:18px 0 12px}.fz-cimg{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px}.fz-ctext{margin:0 0 10px;line-height:1.9;font-size:16px;color:#17332a;white-space:pre-line}.fz-clink{display:inline-block;margin-top:4px;padding:9px 18px;border-radius:999px;background:#1f4d3d;color:#f4efe4;text-decoration:none;font-weight:700}'; document.head.appendChild(cs);
+    }
+  } catch (e) {}
+  // Swap the places of two hero items (portrait, logo, name), on top of any numeric move.
+  try {
+    var hs = document.querySelector('.fz-id');
+    if (hs && (d.hero_swap === 'stack-top' || d.hero_swap === 'stack-bottom')) { var st0 = document.createElement('style'); st0.textContent = '.fz-id.fz-stk{height:auto!important;display:flex;flex-direction:column;align-items:center;padding:28px 0 0;overflow:hidden}.fz-stk .fz-brand,.fz-stk .fz-fig{position:relative!important;inset:auto!important;translate:none!important;margin:0!important;transform:none!important}.fz-stk .fz-brand{width:auto!important;display:flex;align-items:center;gap:16px;direction:rtl;padding:0 20px}.fz-stk .fz-logo{margin:0!important;width:84px;height:84px;flex:none}.fz-stk .fz-brand h1,.fz-stk .fz-brand .pvn{margin:0!important;text-align:right;font-size:30px!important}.fz-stk .fz-brand .pvl{margin:6px 0 0!important;text-align:right}.fz-stk .fz-fig{width:240px!important;height:300px!important;overflow:hidden}.fz-stk .fz-fig img{position:absolute;bottom:0;left:0;width:100%}.fz-stk-b .fz-fig{order:1;height:auto!important;overflow:visible;-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}.fz-stk-b .fz-fig img{position:static!important;display:block;height:auto}.fz-stk-b .fz-brand{order:2;margin:12px 0 22px!important}.fz-stk-a .fz-brand{margin-bottom:14px!important}'; document.head.appendChild(st0); hs.classList.add('fz-stk', d.hero_swap === 'stack-top' ? 'fz-stk-a' : 'fz-stk-b'); }
+    var SW = { 'logo-name': ['logo', 'name'] }[d.hero_swap];
+    if (SW) {
+      var parts = { portrait: ['.fz-fig'], logo: ['.fz-id .fz-brand .fz-logo'], name: ['.fz-brand h1.pvn', '.fz-brand .pvl'] };
+      var els = function (k) { return parts[k].map(function (q) { return document.querySelector(q); }).filter(Boolean); };
+      var rectOf = function (list) { var r = null; list.forEach(function (e) { var b = e.getBoundingClientRect(); r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom }; }); return r; };
+      var base = function (e) { var v = getComputedStyle(e).translate; if (!v || v === 'none') return [0, 0]; var p = v.split(' '); return [parseFloat(p[0]) || 0, parseFloat(p[1]) || 0]; };
+      var doSwap = function () {
+        var A = els(SW[0]), Bq = els(SW[1]); if (!A.length || !Bq.length) return;
+        A.concat(Bq).forEach(function (e) { e.style.removeProperty('translate'); });
+        var bs = A.concat(Bq).map(base), ra = rectOf(A), rb = rectOf(Bq); if (!ra || !rb) return;
+        var dx = Math.round((rb.l + rb.r) / 2 - (ra.l + ra.r) / 2), dy = Math.round((rb.t + rb.b) / 2 - (ra.t + ra.b) / 2);
+        A.concat(Bq).forEach(function (e, i) { var sg = i < A.length ? 1 : -1; e.style.setProperty('translate', (bs[i][0] + sg * dx) + 'px ' + (bs[i][1] + sg * dy) + 'px'); });
+      };
+      var tm = null, run = function () { clearTimeout(tm); tm = setTimeout(doSwap, 60); };
+      run(); window.addEventListener('load', run); window.addEventListener('resize', run); document.querySelectorAll('.fz-id img').forEach(function (i) { if (!i.complete) i.addEventListener('load', run); });
+    }
+  } catch (e) {}
 }).catch(function () {});
 
 // Photos come from data/photos.json, edited in /admin. The section always shows; with no photos it shows an empty message.
