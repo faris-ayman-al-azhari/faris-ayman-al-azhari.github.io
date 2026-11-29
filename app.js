@@ -14,7 +14,7 @@ reels.forEach(function (r, i) {
   b.onclick = function () { openViewer(i); };
   gallery.appendChild(b);
   var a = el('article', 'fz-reel ' + r.c);
-  if (r.src) { var v = document.createElement('video'); v.src = r.src; v.poster = r.poster; v.controls = true; v.loop = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.addEventListener('play', function fzOnly() { feed.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); }); }); a.appendChild(v); }
+  if (r.src) { var v = document.createElement('video'); v.src = r.src; v.poster = r.poster; v.controls = true; v.loop = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.addEventListener('play', function fzOnly() { feed.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); }); }); a.appendChild(v); var dlv = el('a', 'fz-vdl', 'تنزيل الفيديو'); dlv.href = r.src; dlv.setAttribute('download', decodeURIComponent(String(r.src).split('/').pop())); a.appendChild(dlv); }
   else { a.appendChild(el('span', 'fz-soon', 'الفيديو قريبًا')); a.appendChild(el('h2', '', r.t)); }
   feed.appendChild(a);
 });
@@ -53,5 +53,34 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
   if (img.test(d.portrait || '')) { var p = document.querySelector('.fz-fig img'); if (p) p.src = d.portrait; }
   if (img.test(d.logo || '')) { var l = document.querySelector('.fz-logo img'); if (l) l.src = d.logo; }
+  var h1 = document.querySelector('.fz-brand h1'), nm = String(d.name || '').trim(), sn = String(d.surname || '').trim();
+  if (h1 && nm && nm.length <= 40 && nm !== 'فارس أيمن' && h1.firstChild) h1.firstChild.nodeValue = nm + ' ';
+  if (h1 && sn && sn.length <= 40 && sn !== 'الأزهري' && h1.querySelector('span')) h1.querySelector('span').textContent = sn;
   if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
+}).catch(function () {});
+
+// Photos come from data/photos.json, edited in /admin. The section stays hidden until there is at least one photo.
+fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+  var ok = /^\/?(photos|img)\/[^?#\\]+$/;
+  var list = (d.photos || []).filter(function (p) { return p && typeof p.image === 'string' && ok.test(p.image) && p.image.indexOf('..') < 0; }).map(function (p) { var s = p.image.charAt(0) === '/' ? p.image : '/' + p.image; return { src: s, cap: String(p.caption || '') }; });
+  if (!list.length) return;
+  var sec = document.getElementById('photosec'), grid = document.getElementById('photos'), lb = document.getElementById('lb'), home = document.getElementById('home'),
+      img = document.getElementById('lbimg'), cap = document.getElementById('lbcap'), cnt = document.getElementById('lbcount'), dl = document.getElementById('lbdl'), cur = 0;
+  sec.hidden = false;
+  list.forEach(function (p, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fz-ph';
+    var im = document.createElement('img'); im.src = p.src; im.alt = p.cap; im.loading = 'lazy'; b.appendChild(im);
+    if (p.cap) { var s = document.createElement('span'); s.textContent = p.cap; b.appendChild(s); }
+    b.onclick = function () { openP(i); };
+    grid.appendChild(b);
+  });
+  function show(i) { cur = (i + list.length) % list.length; var p = list[cur]; img.src = p.src; img.alt = p.cap; cap.textContent = p.cap; cnt.textContent = (cur + 1) + ' من ' + list.length; dl.href = p.src; dl.setAttribute('download', decodeURIComponent(p.src.split('/').pop())); document.getElementById('lbprev').hidden = document.getElementById('lbnext').hidden = list.length < 2; }
+  var scrollY0 = 0;
+  function openP(i) { if (!(history.state && history.state.fzp)) history.pushState({ fzp: 1 }, ''); scrollY0 = window.scrollY; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeP() { lb.hidden = true; document.body.style.overflow = ''; img.removeAttribute('src'); }
+  window.addEventListener('popstate', function () { if (!lb.hidden) closeP(); });
+  document.getElementById('lbback').onclick = function () { if (history.state && history.state.fzp) history.back(); else closeP(); };
+  document.getElementById('lbprev').onclick = function () { show(cur - 1); };
+  document.getElementById('lbnext').onclick = function () { show(cur + 1); };
+  document.addEventListener('keydown', function (e) { if (lb.hidden) return; if (e.key === 'Escape') document.getElementById('lbback').click(); else if (e.key === 'ArrowLeft') show(cur + 1); else if (e.key === 'ArrowRight') show(cur - 1); });
 }).catch(function () {});

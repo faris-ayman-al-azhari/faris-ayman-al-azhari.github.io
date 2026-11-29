@@ -28,12 +28,18 @@
   <h3 class="fz-sec">الفيديوهات</h3>
   <div class="fz-a" id="gallery"></div>
   </div>
+  <section class="fz-photos" id="photosec" hidden><h3 class="fz-sec">الصور</h3><div class="fz-pg" id="photos"></div></section>
   <section class="fz-posts"><h3 class="fz-sec">مقالات ومنشورات</h3><div id="posts"></div></section>
 </main>
 <div class="fz-phone" id="viewer" hidden>
   <header class="fz-vtop"><button type="button" id="back">→ المعرض</button><em id="count"></em></header>
   <div class="fz-feed" id="feed"></div>
 </div>
-<script src="app.js?v=3"></script>
+<div class="fz-lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <header class="fz-lbtop"><button type="button" id="lbback">→ رجوع</button><em id="lbcount"></em><a id="lbdl" class="fz-dl" download>تنزيل الصورة</a></header>
+  <div class="fz-lbimg"><button type="button" class="fz-nav fz-prev" id="lbprev" aria-label="السابقة">›</button><img id="lbimg" alt=""><button type="button" class="fz-nav fz-next" id="lbnext" aria-label="التالية">‹</button></div>
+  <p class="fz-cap" id="lbcap"></p>
+</div>
+<script src="app.js?v=4"></script>
 </body>
 </html>
