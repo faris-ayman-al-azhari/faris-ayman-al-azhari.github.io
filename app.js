@@ -1,11 +1,12 @@
 // Progressive reveal: show the first few items, and a button that adds more each press. Order is never changed.
-function fzMore(items, first, step, label, after) {
+function fzMore(items, first, step, label, after, onshow) {
+  if (onshow) items.forEach(function (x, i) { if (i < first) onshow(i); });
   if (!items || items.length <= first || !after || !after.parentNode) return;
   var shown = first;
   items.forEach(function (x, i) { if (i >= first) x.hidden = true; });
   var wrap = document.createElement('div'); wrap.className = 'fz-morewrap';
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fz-more'; btn.textContent = label;
-  btn.onclick = function () { var end = Math.min(items.length, shown + step); for (var i = shown; i < end; i++) items[i].hidden = false; shown = end; if (shown >= items.length) wrap.hidden = true; };
+  btn.onclick = function () { var end = Math.min(items.length, shown + step); for (var i = shown; i < end; i++) { items[i].hidden = false; if (onshow) onshow(i); } shown = end; if (shown >= items.length) wrap.hidden = true; };
   wrap.appendChild(btn); after.parentNode.insertBefore(wrap, after.nextSibling);
 }
 
@@ -25,17 +26,18 @@ reels.forEach(function (r, i) {
   b.onclick = function () { openViewer(i); };
   gallery.appendChild(b);
   var a = el('article', 'fz-reel ' + r.c);
-  if (r.src) { var v = document.createElement('video'); v.src = r.src; v.poster = r.poster; v.controls = true; v.loop = true; v.preload = 'metadata'; v.setAttribute('playsinline', ''); v.addEventListener('play', function fzOnly() { feed.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); }); }); a.appendChild(v); var dlv = el('a', 'fz-vdl', 'تنزيل الفيديو'); dlv.href = r.src; dlv.setAttribute('download', decodeURIComponent(String(r.src).split('/').pop())); a.appendChild(dlv); }
+  if (r.src) { var v = document.createElement('video'); v.src = r.src; if (r.poster) v.setAttribute('data-poster', r.poster); v.controls = true; v.loop = true; v.preload = 'none'; v.setAttribute('playsinline', ''); v.addEventListener('play', function fzOnly() { feed.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); }); }); a.appendChild(v); var dlv = el('a', 'fz-vdl', 'تنزيل الفيديو'); dlv.href = r.src; dlv.setAttribute('download', decodeURIComponent(String(r.src).split('/').pop())); a.appendChild(dlv); }
   else { a.appendChild(el('span', 'fz-soon', 'الفيديو قريبًا')); a.appendChild(el('h2', '', r.t)); }
   feed.appendChild(a);
 });
-fzMore([].slice.call(gallery.children), 5, 4, 'المزيد من الفيديوهات', gallery);
+fzMore([].slice.call(gallery.children), 5, 4, 'المزيد من الفيديوهات', gallery, fzLoad);
+function fzLoad(i) { var vd = feed.children[i] && feed.children[i].querySelector('video'); if (!vd || vd.getAttribute('data-fz')) return; vd.setAttribute('data-fz', '1'); var p = vd.getAttribute('data-poster'); if (p) vd.poster = p; vd.preload = 'metadata'; vd.load(); }
 function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHeight) + 1) + ' من ' + reels.length; }
-function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); } }); }
+function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); if (vd.currentTime > 0) vd.currentTime = 0; } }); }
 var fzT = null;
 feed.addEventListener('scroll', function () { upd(); clearTimeout(fzT); fzT = setTimeout(fzActive, 120); });
-function openViewer(i) { if (!(history.state && history.state.fzv)) history.pushState({ fzv: 1 }, ''); home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); setTimeout(fzActive, 150); }
-function closeViewer() { feed.querySelectorAll('video').forEach(function (v) { v.pause(); }); viewer.hidden = true; home.hidden = false; }
+function openViewer(i) { fzLoad(i); if (!(history.state && history.state.fzv)) history.pushState({ fzv: 1 }, ''); home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); setTimeout(fzActive, 150); }
+function closeViewer() { feed.querySelectorAll('video').forEach(function (v) { v.pause(); if (v.currentTime > 0) v.currentTime = 0; }); viewer.hidden = true; home.hidden = false; }
 window.addEventListener('popstate', function () { if (!viewer.hidden) closeViewer(); });
 document.getElementById('back').onclick = function () { if (history.state && history.state.fzv) history.back(); else closeViewer(); };
 var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) { history.replaceState(null, '', location.pathname + location.search); openViewer(+m[1]); }
