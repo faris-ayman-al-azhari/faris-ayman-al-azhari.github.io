@@ -34,6 +34,7 @@ collections:
           - name: posts
             label: المنشورات
             widget: list
+            required: false
             label_singular: منشور
             summary: "{{fields.title}}"
             fields:
