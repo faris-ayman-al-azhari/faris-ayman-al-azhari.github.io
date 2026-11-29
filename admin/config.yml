@@ -124,6 +124,44 @@ collections:
           - { name: hero_color2, label: "تدرّج الخلفية العلوية: اللون التاني (اختياري)", widget: color, required: false, hint: "سيبه فاضي لو عايز لون واحد. لو اخترت لون هنا هيتدرّج من اللون العلوي لده." }
           - { name: side_color1, label: "خلفية جانبي الصفحة على الكمبيوتر: اللون الأول (اختياري)", widget: color, required: false, hint: "المساحة اللي حوالين الصفحة على شاشة الكمبيوتر. فاضي يعني الأخضر الحالي. على الموبايل مفيش تأثير." }
           - { name: side_color2, label: "خلفية جانبي الصفحة على الكمبيوتر: اللون التاني (اختياري)", widget: color, required: false, hint: "لو اخترت لونين بيتدرّجوا من فوق لتحت. بيشتغل مع اللون الأول." }
+          - name: hero_swap
+            label: "تبديل مكان الشعار والاسم (اختياري)"
+            widget: select
+            default: none
+            required: false
+            hint: "تغيير ترتيب الصورة والشعار والاسم. الخيارين الأخيرين يرتبوا الغلاف فوق بعض (طويل شوية). «بدون تبديل» يرجّع الوضع الحالي."
+            options:
+              - { label: "بدون تبديل (الوضع الحالي)", value: none }
+              - { label: "الشعار مكان الاسم", value: logo-name }
+              - { label: "الشعار والاسم فوق والصورة تحت", value: stack-top }
+              - { label: "الصورة فوق والشعار والاسم تحت", value: stack-bottom }
+          - name: extra_sections
+            label: "أقسام إضافية (اختياري)"
+            widget: list
+            label_singular: قسم
+            default: []
+            required: false
+            collapsed: true
+            hint: "ضيف قسم بعنوان وكلام، وممكن صورة ورابط. اختار بعد أنهي قسم يظهر. استخدم سهم فوق أو تحت على كل قسم لتغيير مكانه بين الأقسام الإضافية."
+            fields:
+              - { name: title, label: العنوان, widget: string, required: false }
+              - { name: text, label: الكلام, widget: text, required: false }
+              - { name: image, label: صورة (اختياري), widget: image, media_folder: /img, public_folder: /img, required: false }
+              - { name: link_url, label: رابط https (اختياري), widget: string, required: false }
+              - { name: link_label, label: كلمة الرابط (اختياري), widget: string, required: false }
+              - name: after
+                label: يظهر بعد
+                widget: select
+                default: end
+                required: false
+                options:
+                  - { label: آخر الصفحة, value: end }
+                  - { label: سطر الكلية, value: aff }
+                  - { label: الآية, value: phrase }
+                  - { label: أزرار فيسبوك وتيك توك, value: links }
+                  - { label: الفيديوهات, value: videos }
+                  - { label: الصور, value: photos }
+                  - { label: المقالات والمنشورات, value: posts }
           - name: order
             label: ترتيب الأقسام
             widget: select

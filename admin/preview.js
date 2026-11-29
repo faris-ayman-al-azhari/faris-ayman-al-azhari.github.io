@@ -2,7 +2,7 @@
 (function () {
   var O = location.origin, HEX = /^#[0-9a-fA-F]{6}$/, IMG = /^\/img\/[A-Za-z0-9_.%-]+$/;
   CMS.registerPreviewStyle(O + '/style.css');
-  CMS.registerPreviewStyle('body{margin:0}.pv-note{font:13px system-ui;color:#6b7d73;text-align:center;padding:8px}', { raw: true });
+  CMS.registerPreviewStyle('body{margin:0}.pv-note{font:13px system-ui;color:#6b7d73;text-align:center;padding:8px}.fz-custom{background:#fff;margin-top:12px;border-radius:28px;padding:6px 22px 26px;box-shadow:0 -6px 24px rgba(31,77,61,.06)}.fz-custom .fz-sec{margin:18px 0 12px}.fz-cimg{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 12px}.fz-ctext{margin:0 0 10px;line-height:1.9;font-size:16px;color:#17332a;white-space:pre-line}.fz-clink{display:inline-block;margin-top:4px;padding:9px 18px;border-radius:999px;background:#1f4d3d;color:#f4efe4;font-weight:700}', { raw: true });
   function pick(v, def) { return HEX.test(v || '') ? v : def; }
   function src(v, def, getAsset) {
     if (!v) return O + def;
@@ -43,10 +43,15 @@
         </header>`; };
     var deskCss = deskMv('.pv-desk .fz-fig', e, 'portrait') + deskMv('.pv-desk .fz-id .fz-brand .fz-logo', e, 'logo') + deskMv('.pv-desk .fz-brand h1.pvn,.pv-desk .fz-brand .pvl', e, 'name') + '.pv-desk .fz-fig{left:52px}.pv-desk .fz-id .fz-brand{right:64px}';
     var mvStyle = mvCss('.fz-fig', e, 'portrait') + mvCss('.fz-id .fz-brand .fz-logo', e, 'logo') + mvCss('.fz-brand h1.pvn,.fz-brand .pvl', e, 'name');
-    return html`<div dir="rtl" style=${{ background: bg, minHeight: '100%' }}><style>${mvStyle + deskCss}</style>
+    var rawX = g('extra_sections'), listX = rawX && rawX.toJS ? rawX.toJS() : (Array.isArray(rawX) ? rawX : []), final = [];
+    var xel = function (x, i) { var t = String(x.title || '').trim(), tx = String(x.text || '').trim(); if (!t && !tx) return null; return html`<section class="fz-custom" key=${'x' + i} data-key-path="extra_sections">${t ? html`<h3 class="fz-sec">${t}</h3>` : null}${IMG.test(String(x.image || '')) ? html`<img class="fz-cimg" src=${src(x.image, '', ga)} alt="" />` : null}${tx ? tx.split(/\n{2,}/).map(function (q) { return html`<p class="fz-ctext">${q.trim()}</p>`; }) : null}${/^https:\/\//.test(String(x.link_url || '').trim()) ? html`<a class="fz-clink">${String(x.link_label || '').trim() || 'فتح الرابط'}</a>` : null}</section>`; };
+    seq.forEach(function (k) { final.push(items[k]); listX.forEach(function (x, i) { if (x && x.after === k) { var n = xel(x, i); if (n) final.push(n); } }); });
+    listX.slice(0, 12).forEach(function (x, i) { if (x && (!items[x.after])) { var n = xel(x, i); if (n) final.push(n); } });
+    var swapV = ['logo-name', 'stack-top', 'stack-bottom'].indexOf(g('hero_swap')) >= 0 ? g('hero_swap') : '';
+    return html`<div dir="rtl" data-pvswap=${swapV} style=${{ background: bg, minHeight: '100%' }}><style>${mvStyle + deskCss}</style>
       <main class="fz-wrap" style=${{ background: bg, minHeight: 0 }}>
         ${heroFn()}
-        ${seq.map(function (k) { return items[k]; })}
+        ${final}
       </main>
       <div class="pv-desk-wrap" style=${sideBg}><p class="pv-note">على الكمبيوتر (شاشة عريضة)، مصغّرة:</p><div class="pv-desk" style=${{ width: '520px', zoom: '0.55', margin: '0 auto', borderRadius: '32px', overflow: 'hidden' }}>${heroFn()}</div></div>
       <p class="pv-note">معاينة تقريبية للشكل. تظهر التغييرات على الموقع بعد الحفظ.</p>
@@ -109,4 +114,24 @@
     }
     document.querySelectorAll('iframe').forEach(function (f) { try { attach(f.contentDocument); f.contentDocument.documentElement.classList.toggle('pv-can', inputs().length >= 12); } catch (e) {} });
   }, 700);
+})();
+
+
+// Preview of "swap logo and name": same measuring logic as the site, run inside the preview frames.
+(function () {
+  function base(e) { var v = e.ownerDocument.defaultView.getComputedStyle(e).translate; if (!v || v === 'none') return [0, 0]; var p = v.split(' '); return [parseFloat(p[0]) || 0, parseFloat(p[1]) || 0]; }
+  function rect(list) { var r = null; list.forEach(function (e) { var b = e.getBoundingClientRect(); r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom }; }); return r; }
+  function one(hd, on) {
+    var A = [].slice.call(hd.querySelectorAll('.fz-logo')), B = [].slice.call(hd.querySelectorAll('h1.pvn,.pvl')), all = A.concat(B);
+    all.forEach(function (e) { e.style.removeProperty('translate'); });
+    if (!on || !A.length || !B.length) return;
+    var z = parseFloat(getComputedStyle(hd.closest('.pv-desk') || hd).zoom) || 1, bs = all.map(base), ra = rect(A), rb = rect(B); if (!ra || !rb) return;
+    var dx = Math.round(((rb.l + rb.r) / 2 - (ra.l + ra.r) / 2) / z), dy = Math.round(((rb.t + rb.b) / 2 - (ra.t + ra.b) / 2) / z);
+    all.forEach(function (e, i) { var sg = i < A.length ? 1 : -1; e.style.setProperty('translate', (bs[i][0] + sg * dx) + 'px ' + (bs[i][1] + sg * dy) + 'px'); });
+  }
+  setInterval(function () {
+    document.querySelectorAll('iframe').forEach(function (f) {
+      try { var d = f.contentDocument, w = d && d.querySelector('[data-pvswap]'); if (!w) return; var v = w.getAttribute('data-pvswap'), on = v === 'logo-name'; if (!d.getElementById('pvstk')) { var sy = d.createElement('style'); sy.id = 'pvstk'; sy.textContent = '.fz-id.fz-stk{height:auto!important;display:flex;flex-direction:column;align-items:center;padding:28px 0 0;overflow:hidden}.fz-stk .fz-brand,.fz-stk .fz-fig{position:relative!important;inset:auto!important;translate:none!important;margin:0!important;transform:none!important}.fz-stk .fz-brand{width:auto!important;display:flex;align-items:center;gap:16px;direction:rtl;padding:0 20px}.fz-stk .fz-logo{margin:0!important;width:84px;height:84px;flex:none}.fz-stk .fz-brand h1,.fz-stk .fz-brand .pvn{margin:0!important;text-align:right;font-size:30px!important}.fz-stk .fz-brand .pvl{margin:6px 0 0!important;text-align:right}.fz-stk .fz-fig{width:240px!important;height:300px!important;overflow:hidden}.fz-stk .fz-fig img{position:absolute;bottom:0;left:0;width:100%}.fz-stk-b .fz-fig{order:1;height:auto!important;overflow:visible;-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}.fz-stk-b .fz-fig img{position:static!important;display:block;height:auto}.fz-stk-b .fz-brand{order:2;margin:12px 0 22px!important}.fz-stk-a .fz-brand{margin-bottom:14px!important}'; d.head.appendChild(sy); } d.querySelectorAll('.fz-id').forEach(function (h) { h.classList.toggle('fz-stk', v === 'stack-top' || v === 'stack-bottom'); h.classList.toggle('fz-stk-a', v === 'stack-top'); h.classList.toggle('fz-stk-b', v === 'stack-bottom'); one(h, on); }); } catch (e) {}
+    });
+  }, 600);
 })();
