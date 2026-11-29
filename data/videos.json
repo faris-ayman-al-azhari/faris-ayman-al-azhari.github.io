@@ -1,15 +1,19 @@
 {
   "videos": [
     {
-      "title": "كبير السن",
+      "title": "مش مجرد كرسي",
       "file": "video/transit.mp4",
       "poster": "video/transit.jpg"
     },
     {
-      "title": "غضّ البصر"
+      "title": "غضّ البصر",
+      "file": "",
+      "poster": ""
     },
     {
-      "title": "إيه اللي مانعك؟"
+      "title": "إيه اللي مانعك؟",
+      "file": "",
+      "poster": ""
     }
   ]
 }
