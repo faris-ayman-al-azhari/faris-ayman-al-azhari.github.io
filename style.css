@@ -62,3 +62,14 @@ body{background:#f1f6f2}
 .fz-id h1{top:98px}
 .fz-id .fz-sur{top:150px}
 .fz-id::after{top:194px}
+.fz-brand{position:absolute;z-index:2;top:26px;right:20px;width:150px;text-align:center}
+.fz-logo{width:116px;height:116px;margin:0 auto;border-radius:50%;background:#143a2d;box-shadow:0 0 0 3px #e6c97a,0 0 0 5px #1f4d3d,0 0 0 6px rgba(230,201,122,.6);display:grid;place-items:center;overflow:hidden}
+.fz-logo img{height:76%;width:auto;display:block}
+.fz-id .fz-brand h1{position:static;margin:16px 0 0;font-size:25px;line-height:1.25;font-weight:700;color:#f4efe4}
+.fz-id .fz-brand h1 span{display:block;color:#e6c97a;font-size:21px;font-weight:600}
+.fz-id::after{display:none}
+.fz-phrase{margin:22px 18px 12px;padding:18px 16px;background:#fff;border:1.5px solid #e6c97a;border-radius:20px;box-shadow:0 4px 18px rgba(31,77,61,.07);font-size:22px;line-height:2;color:#6e5a22;font-family:"Amiri","Noto Naskh Arabic","Scheherazade New",serif}
+@media(min-width:460px){.fz-brand{right:60px}}
+
+.fz-logo img{height:100px;width:auto;max-width:none;display:block}
+.fz-logo{background-image:none}
