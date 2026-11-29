@@ -44,9 +44,22 @@ collections:
   - name: settings
     label: إعدادات الموقع
     files:
-      - name: preview
-        label: صورة معاينة اللينك
+      - name: look
+        label: شكل الموقع وصورة معاينة اللينك
         file: data/settings.json
         format: json
         fields:
-          - { name: preview, label: صورة معاينة اللينك (واتساب وغيره), widget: image, media_folder: /img, public_folder: /img }
+          - { name: preview, label: صورة معاينة اللينك (واتساب وغيره), widget: image, media_folder: /img, public_folder: /img, required: false }
+          - { name: portrait, label: صورتك في أعلى الصفحة, widget: image, media_folder: /img, public_folder: /img, required: false }
+          - { name: logo, label: اللوجو, widget: image, media_folder: /img, public_folder: /img, required: false }
+          - { name: hero_color, label: لون الخلفية العلوية, widget: color, default: "#1f4d3d", required: false }
+          - { name: accent_color, label: اللون الذهبي, widget: color, default: "#e6c97a", required: false }
+          - { name: bg_color, label: لون خلفية الصفحة, widget: color, default: "#f5f9f6", required: false }
+          - name: order
+            label: ترتيب الأقسام
+            widget: select
+            default: videos-first
+            required: false
+            options:
+              - { label: الفيديوهات أولًا ثم المنشورات, value: videos-first }
+              - { label: المنشورات أولًا ثم الفيديوهات, value: posts-first }
