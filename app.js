@@ -22,9 +22,11 @@ function upd() { count.textContent = (Math.round(feed.scrollTop / feed.clientHei
 function fzActive() { var h = feed.clientHeight || 1, idx = Math.round(feed.scrollTop / h); feed.querySelectorAll('.fz-reel').forEach(function (r, k) { var vd = r.querySelector('video'); if (!vd) return; if (k === idx && !viewer.hidden) { var p = vd.play(); if (p && p.catch) p.catch(function () { vd.muted = true; vd.play().catch(function () {}); }); } else { vd.pause(); } }); }
 var fzT = null;
 feed.addEventListener('scroll', function () { upd(); clearTimeout(fzT); fzT = setTimeout(fzActive, 120); });
-function openViewer(i) { home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); setTimeout(fzActive, 150); }
-document.getElementById('back').onclick = function () { feed.querySelectorAll('video').forEach(function (v) { v.pause(); }); viewer.hidden = true; home.hidden = false; };
-var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) openViewer(+m[1]);
+function openViewer(i) { if (!(history.state && history.state.fzv)) history.pushState({ fzv: 1 }, ''); home.hidden = true; viewer.hidden = false; feed.scrollTop = i * feed.clientHeight; upd(); window.scrollTo(0, 0); setTimeout(fzActive, 150); }
+function closeViewer() { feed.querySelectorAll('video').forEach(function (v) { v.pause(); }); viewer.hidden = true; home.hidden = false; }
+window.addEventListener('popstate', function () { if (!viewer.hidden) closeViewer(); });
+document.getElementById('back').onclick = function () { if (history.state && history.state.fzv) history.back(); else closeViewer(); };
+var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) { history.replaceState(null, '', location.pathname + location.search); openViewer(+m[1]); }
 });
 
 // Posts come from data/posts.json, edited in /admin.
@@ -39,4 +41,17 @@ fetch('data/posts.json', { cache: 'no-cache' }).then(function (r) { return r.jso
     var b = document.createElement('div'); b.className = 'fz-pbody'; b.textContent = p.body || ''; a.appendChild(b);
     box.appendChild(a);
   });
+}).catch(function () {});
+
+// Look settings come from data/settings.json, edited in /admin. Every value is optional and checked; anything missing or invalid leaves the default look.
+fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+  var hex = /^#[0-9a-fA-F]{6}$/, def = { hero_color: '#1f4d3d', accent_color: '#e6c97a', bg_color: '#f5f9f6' }; ['hero_color', 'accent_color', 'bg_color'].forEach(function (k) { if (String(d[k] || '').toLowerCase() === def[k]) delete d[k]; });
+  var img = /^\/img\/[A-Za-z0-9_.%-]+$/, css = '';
+  if (hex.test(d.hero_color || '')) css += '.fz-id{background:' + d.hero_color + '!important}';
+  if (hex.test(d.accent_color || '')) css += '.fz-id .fz-brand h1 span{color:' + d.accent_color + '!important}.fz-logo{box-shadow:0 0 0 3px ' + d.accent_color + ',0 0 0 5px ' + (hex.test(d.hero_color || '') ? d.hero_color : '#1f4d3d') + '!important}.fz-phrase{border-color:' + d.accent_color + '!important}';
+  if (hex.test(d.bg_color || '')) css += 'html,body{background:' + d.bg_color + '!important}.fz-wrap{background:' + d.bg_color + '!important}';
+  if (css) { var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
+  if (img.test(d.portrait || '')) { var p = document.querySelector('.fz-fig img'); if (p) p.src = d.portrait; }
+  if (img.test(d.logo || '')) { var l = document.querySelector('.fz-logo img'); if (l) l.src = d.logo; }
+  if (d.order === 'posts-first') { var vid = document.querySelector('.fz-vid'), posts = document.querySelector('.fz-posts'); if (vid && posts && vid.parentNode) vid.parentNode.insertBefore(posts, vid); }
 }).catch(function () {});
