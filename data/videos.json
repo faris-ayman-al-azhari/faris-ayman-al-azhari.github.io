@@ -1,9 +1,19 @@
 {
   "videos": [
     {
+      "title": "إيه اللي مانعك؟",
+      "file": "video/salawat.mp4",
+      "poster": "video/salawat.jpg"
+    },
+    {
       "title": "مش مجرد كرسي",
       "file": "video/transit.mp4",
       "poster": "video/transit.jpg"
+    },
+    {
+      "title": "تعب لحظة.. راحة أبدية",
+      "file": "video/tired-moment.mp4",
+      "poster": "video/tired-moment.jpg"
     }
   ]
 }
