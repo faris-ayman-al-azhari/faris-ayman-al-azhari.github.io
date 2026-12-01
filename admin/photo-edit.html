@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>تعديل الصورة قبل الرفع</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f1ea;color:#1b2b24;padding:14px;max-width:560px;margin-inline:auto}
+h1{font-size:18px;margin:4px 0 6px}p{margin:4px 0 10px;font-size:14px;line-height:1.7;color:#4b5a53}
+.btn{font:inherit;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid #d9c27a;background:#fff;color:#1f4d3d;cursor:pointer}
+.btn.main{background:#1f4d3d;color:#fff;border-color:#1f4d3d}.btn:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#stage{position:relative;touch-action:none;margin:10px auto;background:#222;border-radius:10px;overflow:hidden;display:none;user-select:none}
+#cv{display:block;width:100%;height:auto}
+#box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
+.h{position:absolute;width:30px;height:30px;background:#fff;border:3px solid #1f4d3d;border-radius:50%}
+#info{font-size:13px;color:#4b5a53;min-height:20px}
+input[type=file]{display:none}
+</style></head><body>
+<h1>تعديل الصورة قبل الرفع</h1>
+<p>اختار الصورة، لفّها لو عايزها طولي، وحرّك الإطار للقص. بعدها اضغط "حفظ الصورة المعدلة" وارفع النسخة الجديدة من لوحة الإدارة. الصورة بتتعدل على جهازك فقط ولا تُرسل لأي مكان.</p>
+<div class="row"><button class="btn main" id="pick">اختيار صورة</button><input type="file" id="f" accept="image/*"></div>
+<div id="stage"><canvas id="cv"></canvas><div id="box"></div></div>
+<div id="tools" style="display:none">
+<div class="row"><button class="btn" id="rl">↺ لف يسار</button><button class="btn" id="rr">↻ لف يمين</button></div>
+<div class="row" id="ratios"><button class="btn" data-r="0">حر</button><button class="btn" data-r="1">1:1</button><button class="btn" data-r="0.8">4:5 طولي</button><button class="btn" data-r="0.75">3:4 طولي</button><button class="btn" data-r="1.3333">4:3 عرضي</button><button class="btn" data-r="reset">الصورة كاملة</button></div>
+<div id="info"></div>
+<div class="row"><button class="btn main" id="save">حفظ الصورة المعدلة</button></div>
+</div>
+<script>
+(function(){
+var MAXSIDE=3000,Q=0.92,$=function(i){return document.getElementById(i)};
+var cv=$('cv'),ctx=cv.getContext('2d'),box=$('box'),stage=$('stage'),info=$('info');
+var src=null,base=null,rot=0,crop={x:0,y:0,w:0,h:0},ratio=0,scale=1,name='photo';
+$('pick').onclick=function(){$('f').click()};
+$('f').onchange=async function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  try{
+    var buf=await f.arrayBuffer();               // read now: avoids stale-file errors later
+    name=(f.name||'photo').replace(/\.[^.]*$/,'').replace(/[^\w\u0600-\u06FF-]+/g,'_')||'photo';
+    src=await createImageBitmap(new Blob([buf],{type:f.type||'image/jpeg'}),{imageOrientation:'from-image'});
+    rot=0;build();
+  }catch(err){info.textContent='تعذّر فتح الصورة. جرّب صورة تانية أو نسخة جديدة منها.';$('tools').style.display='block'}
+  e.target.value='';
+};
+function build(){
+  var w=src.width,h=src.height,k=Math.min(1,MAXSIDE/Math.max(w,h));
+  var q=rot%2?[h,w]:[w,h];var bw=Math.round(q[0]*k),bh=Math.round(q[1]*k);
+  base=document.createElement('canvas');base.width=bw;base.height=bh;
+  var c=base.getContext('2d');c.translate(bw/2,bh/2);c.rotate(rot*Math.PI/2);
+  var dw=Math.round(w*k),dh=Math.round(h*k);c.drawImage(src,-dw/2,-dh/2,dw,dh);
+  cv.width=bw;cv.height=bh;ctx.drawImage(base,0,0);
+  stage.style.display='block';$('tools').style.display='block';
+  stage.style.maxWidth='100%';
+  reset();
+}
+function reset(){crop={x:0,y:0,w:base.width,h:base.height};ratio=0;draw()}
+function setRatio(r){
+  ratio=r;var bw=base.width,bh=base.height;
+  var w=bw,h=w/r;if(h>bh){h=bh;w=h*r}
+  crop.w=w;crop.h=h;crop.x=(bw-w)/2;crop.y=(bh-h)/2;draw();
+}
+function draw(){
+  scale=cv.clientWidth/base.width;
+  box.style.left=crop.x*scale+'px';box.style.top=crop.y*scale+'px';
+  box.style.width=crop.w*scale+'px';box.style.height=crop.h*scale+'px';
+  box.innerHTML='<i class="h" data-c="tl" style="left:-4px;top:-4px"></i><i class="h" data-c="tr" style="right:-4px;top:-4px"></i><i class="h" data-c="bl" style="left:-4px;bottom:-4px"></i><i class="h" data-c="br" style="right:-4px;bottom:-4px"></i>';
+  info.textContent='حجم الناتج: '+Math.round(crop.w)+' × '+Math.round(crop.h)+' بكسل';
+}
+$('rl').onclick=function(){rot=(rot+3)%4;build()};
+$('rr').onclick=function(){rot=(rot+1)%4;build()};
+$('ratios').onclick=function(e){var r=e.target.getAttribute&&e.target.getAttribute('data-r');if(r==null)return;if(r==='reset')reset();else if(r==='0'){ratio=0}else setRatio(parseFloat(r))};
+var drag=null,MIN=40;
+box.addEventListener('pointerdown',function(e){
+  var c=e.target.getAttribute&&e.target.getAttribute('data-c');
+  drag={m:c||'move',x:e.clientX,y:e.clientY,o:{x:crop.x,y:crop.y,w:crop.w,h:crop.h}};
+  box.setPointerCapture(e.pointerId);e.preventDefault();
+});
+box.addEventListener('pointermove',function(e){
+  if(!drag)return;var dx=(e.clientX-drag.x)/scale,dy=(e.clientY-drag.y)/scale,o=drag.o,bw=base.width,bh=base.height,n;
+  if(drag.m==='move'){
+    crop.x=Math.min(Math.max(0,o.x+dx),bw-o.w);crop.y=Math.min(Math.max(0,o.y+dy),bh-o.h);
+  }else{
+    var l=o.x,t=o.y,r=o.x+o.w,b=o.y+o.h;
+    if(drag.m[1]==='l')l=Math.min(Math.max(0,o.x+dx),r-MIN);else r=Math.max(Math.min(bw,r+dx),l+MIN);
+    if(drag.m[0]==='t')t=Math.min(Math.max(0,o.y+dy),b-MIN);else b=Math.max(Math.min(bh,b+dy),t+MIN);
+    if(ratio){
+      var w=r-l,h=w/ratio;
+      if(drag.m[0]==='t')t=b-h;else b=t+h;
+      if(t<0||b>bh){h=Math.min(drag.m[0]==='t'?b:bh-t,bh);w=h*ratio;if(drag.m[1]==='l')l=r-w;else r=l+w;if(drag.m[0]==='t')t=b-h;else b=t+h}
+    }
+    crop={x:l,y:t,w:r-l,h:b-t};
+  }
+  draw();
+});
+box.addEventListener('pointerup',function(){drag=null});box.addEventListener('pointercancel',function(){drag=null});
+window.addEventListener('resize',function(){if(base)draw()});
+$('save').onclick=function(){
+  if(!base)return;var o=document.createElement('canvas');o.width=Math.round(crop.w);o.height=Math.round(crop.h);
+  var c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);
+  c.drawImage(base,Math.round(crop.x),Math.round(crop.y),o.width,o.height,0,0,o.width,o.height);
+  o.toBlob(function(bl){
+    if(!bl){info.textContent='تعذّر حفظ الصورة.';return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='photo-edited-'+Date.now().toString(36)+'.jpg';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000);
+    info.textContent='اتحفظت: '+a.download+' ('+Math.round(bl.size/1024)+' كيلوبايت). ارفعها من لوحة الإدارة من مجلد التنزيلات.';
+  },'image/jpeg',Q);
+};
+})();
+</script></body></html>
