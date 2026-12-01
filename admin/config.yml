@@ -58,8 +58,8 @@ collections:
             label_singular: منشور
             summary: "{{fields.title}}"
             fields:
-              - { name: title, label: العنوان, widget: string }
-              - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false }
+              - { name: title, label: العنوان, widget: string, required: false, hint: اختياري - سيبه فاضي لو المنشور من غير عنوان }
+              - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, default: "{{now}}" }
               - { name: body, label: النص, widget: text }
   - name: settings
     label: إعدادات الموقع
@@ -76,6 +76,7 @@ collections:
           - { name: facebook_url, label: رابط فيسبوك, widget: string, required: false, hint: "الصق رابط صفحتك كاملًا يبدأ بـ https. اتركه فاضي لإخفاء الزر" }
           - { name: tiktok_url, label: رابط تيك توك, widget: string, required: false, hint: "الصق رابط حسابك كاملًا يبدأ بـ https. اتركه فاضي لإخفاء الزر" }
           - { name: portrait, label: صورتك في أعلى الصفحة, widget: image, media_folder: /img, public_folder: /img, required: false }
+          - { name: post_avatar, label: الصورة الشخصية جنب المنشورات, widget: image, media_folder: /img, public_folder: /img, required: false, hint: "تظهر دايرة صغيرة جنب كل منشور. سيبها فاضية لو مش عايز صورة جنب المنشورات" }
           - { name: logo, label: اللوجو, widget: image, media_folder: /img, public_folder: /img, required: false }
           - name: layout
             label: أماكن الصورة واللوجو والاسم
