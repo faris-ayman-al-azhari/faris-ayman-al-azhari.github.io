@@ -96,15 +96,26 @@ document.getElementById('back').onclick = function () { if (history.state && his
 var m = /^#v=(\d+)$/.exec(location.hash); if (m && reels[+m[1]]) { history.replaceState(null, '', location.pathname + location.search); openViewer(+m[1]); }
 });
 
-// Posts come from data/posts.json, edited in /admin.
-fetch('data/posts.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+// Posts come from data/posts.json, edited in /admin. The bubble avatar comes from data/settings.json (post_avatar, falling back to portrait); both optional.
+Promise.all([
+  fetch('data/posts.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+  fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return {}; })
+]).then(function (rs) {
+  var d = rs[0], s = rs[1] || {};
   var box = document.getElementById('posts'); if (!box) return;
-  var list = (d.posts || []).filter(function (p) { return p && p.title; });
+  var list = (d.posts || []).filter(function (p) { return p && (p.title || p.body); });
   if (!list.length) { var e = document.createElement('p'); e.className = 'fz-empty'; e.textContent = 'لا توجد منشورات بعد'; box.appendChild(e); return; }
+  var avatar = s.post_avatar || s.portrait || '';
+  var pname = [s.name, s.surname].filter(function (x) { return x && String(x).trim(); }).join(' ') || 'فارس أيمن الأزهري';
   list.forEach(function (p) {
     var a = document.createElement('article'); a.className = 'fz-post';
-    var h = document.createElement('h4'); h.textContent = p.title; a.appendChild(h);
-    if (p.date) { var t = document.createElement('time'); t.textContent = String(p.date).slice(0, 10); a.appendChild(t); }
+    var head = document.createElement('div'); head.className = 'fz-phead';
+    if (avatar) { var img = document.createElement('img'); img.className = 'fz-avatar'; img.src = avatar; img.alt = ''; img.loading = 'lazy'; head.appendChild(img); }
+    var idw = document.createElement('div');
+    var nm = document.createElement('span'); nm.className = 'fz-pname'; nm.textContent = pname; idw.appendChild(nm);
+    if (p.date) { var t = document.createElement('time'); t.textContent = String(p.date).slice(0, 10); idw.appendChild(t); }
+    head.appendChild(idw); a.appendChild(head);
+    if (p.title) { var h = document.createElement('h4'); h.textContent = p.title; a.appendChild(h); }
     var b = document.createElement('div'); b.className = 'fz-pbody'; b.textContent = p.body || ''; a.appendChild(b);
     box.appendChild(a);
   });
