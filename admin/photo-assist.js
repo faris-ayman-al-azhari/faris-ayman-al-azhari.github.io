@@ -13,7 +13,7 @@
   function isAvatarField(el) {
     var n = el;
     for (var i = 0; n && n !== document.body && i < 8; i++, n = n.parentElement) {
-      var l = n.querySelector && n.querySelector('label, legend, [role="heading"]');
+      var l = n.querySelector && n.querySelector('label, legend, h1, h2, h3, h4, h5, [role="heading"]');
       if (l) return ((l.textContent || '').indexOf('الصورة الشخصية') !== -1);
     }
     return false;
