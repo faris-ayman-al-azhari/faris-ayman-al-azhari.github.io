@@ -1,0 +1,131 @@
+// Optional crop/rotate step for photos picked inside the CMS item editor.
+// When a photo is chosen in an add/edit screen, a small window offers: use as is, or adjust (rotate / crop).
+// Works entirely in the browser. Does nothing outside the item editor (not on the media library page).
+(function () {
+  'use strict';
+  var bypass = false, busy = false, MAXSIDE = 3000, Q = 0.92;
+  function inEditor() { return /#\/collections\/[^/]+\/(new|entries)\b/.test(location.hash); }
+  function isImageInput(el) { return el && el.tagName === 'INPUT' && el.type === 'file' && /image/.test(el.accept || ''); }
+
+  document.addEventListener('change', function (e) {
+    var el = e.target;
+    if (bypass || busy || !isImageInput(el) || !inEditor()) return;
+    var f = el.files && el.files[0];
+    if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return;   // gif/svg/avif: leave alone
+    e.stopImmediatePropagation(); e.stopPropagation();
+    busy = true;
+    run(f).then(function (out) {
+      if (out === 'abort') { busy = false; try { el.value = ''; } catch (e) {} return; }
+      give(el, out);
+    }, function () { give(el, f); });
+  }, true);
+
+  function give(el, file) {
+    busy = false;
+    try {
+      var dt = new DataTransfer(); dt.items.add(file); el.files = dt.files;
+      bypass = true; el.dispatchEvent(new Event('change', { bubbles: true }));
+    } finally { bypass = false; }
+  }
+
+  function run(file) {
+    return file.arrayBuffer().then(function (buf) {          // read now, so a later read cannot fail
+      // Fresh File from the buffer: Android gallery files can go unreadable after the first read,
+      // so Sveltia always gets this copy, never the original handle.
+      var orig = new File([buf], file.name, { type: file.type, lastModified: file.lastModified });
+      return createImageBitmap(orig, { imageOrientation: 'from-image' }).then(function (bmp) {
+        return ui(file, buf, bmp).then(function (out) { return out || orig; });
+      });
+    });
+  }
+
+  function ui(file, buf, src) {
+    return new Promise(function (resolve) {
+      var rot = 0, base, crop, ratio = 0, scale = 1, changed = false;
+      var root = document.createElement('div');
+      root.setAttribute('dir', 'rtl');
+      root.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#f4f1ea;color:#1b2b24;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px';
+      root.innerHTML =
+        '<style>.pa-b{font:inherit;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid #d9c27a;background:#fff;color:#1f4d3d;cursor:pointer}.pa-b.m{background:#1f4d3d;color:#fff;border-color:#1f4d3d}.pa-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#pa-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}.pa-h{position:absolute;width:30px;height:30px;background:#fff;border:3px solid #1f4d3d;border-radius:50%}</style>' +
+        '<div style="max-width:560px;margin:0 auto"><div style="font-weight:800;font-size:18px;margin:4px 0 6px">ضبط الصورة قبل الإضافة</div>' +
+        '<div style="font-size:14px;line-height:1.7;color:#4b5a53">لفّها لو عايزها طولي، وحرّك الإطار للقص. أو استخدمها زي ما هي.</div>' +
+        '<div id="pa-stage" style="position:relative;touch-action:none;margin:10px auto;background:#222;border-radius:10px;overflow:hidden;user-select:none"><canvas id="pa-cv" style="display:block;width:100%;height:auto"></canvas><div id="pa-box"></div></div>' +
+        '<div class="pa-r"><button class="pa-b" id="pa-rl">↺ لف يسار</button><button class="pa-b" id="pa-rr">↻ لف يمين</button></div>' +
+        '<div class="pa-r" id="pa-ratios"><button class="pa-b" data-r="0">حر</button><button class="pa-b" data-r="1">1:1</button><button class="pa-b" data-r="0.8">4:5 طولي</button><button class="pa-b" data-r="0.75">3:4 طولي</button><button class="pa-b" data-r="1.3333">4:3 عرضي</button><button class="pa-b" data-r="reset">الصورة كاملة</button></div>' +
+        '<div id="pa-info" style="font-size:13px;color:#4b5a53;min-height:20px"></div>' +
+        '<div class="pa-r"><button class="pa-b m" id="pa-ok">تطبيق وإضافة الصورة</button><button class="pa-b" id="pa-as">استخدم الأصلية كما هي</button><button class="pa-b" id="pa-cancel">إلغاء</button></div></div>';
+      document.body.appendChild(root);
+      var $ = function (id) { return root.querySelector('#' + id); };
+      var cv = $('pa-cv'), ctx = cv.getContext('2d'), box = $('pa-box'), info = $('pa-info');
+
+      function build() {
+        var w = src.width, h = src.height, k = Math.min(1, MAXSIDE / Math.max(w, h));
+        var q = rot % 2 ? [h, w] : [w, h]; var bw = Math.round(q[0] * k), bh = Math.round(q[1] * k);
+        base = document.createElement('canvas'); base.width = bw; base.height = bh;
+        var c = base.getContext('2d'); c.translate(bw / 2, bh / 2); c.rotate(rot * Math.PI / 2);
+        var dw = Math.round(w * k), dh = Math.round(h * k); c.drawImage(src, -dw / 2, -dh / 2, dw, dh);
+        cv.width = bw; cv.height = bh; ctx.drawImage(base, 0, 0);
+        crop = { x: 0, y: 0, w: bw, h: bh }; ratio = 0; draw();
+      }
+      function draw() {
+        scale = cv.clientWidth / base.width;
+        box.style.left = crop.x * scale + 'px'; box.style.top = crop.y * scale + 'px';
+        box.style.width = crop.w * scale + 'px'; box.style.height = crop.h * scale + 'px';
+        box.innerHTML = '<i class="pa-h" data-c="tl" style="left:-4px;top:-4px"></i><i class="pa-h" data-c="tr" style="right:-4px;top:-4px"></i><i class="pa-h" data-c="bl" style="left:-4px;bottom:-4px"></i><i class="pa-h" data-c="br" style="right:-4px;bottom:-4px"></i>';
+        info.textContent = 'حجم الناتج: ' + Math.round(crop.w) + ' × ' + Math.round(crop.h) + ' بكسل';
+      }
+      function setRatio(r) {
+        ratio = r; var bw = base.width, bh = base.height, w = bw, h = w / r; if (h > bh) { h = bh; w = h * r; }
+        crop.w = w; crop.h = h; crop.x = (bw - w) / 2; crop.y = (bh - h) / 2; changed = true; draw();
+      }
+      $('pa-rl').onclick = function () { rot = (rot + 3) % 4; changed = true; build(); };
+      $('pa-rr').onclick = function () { rot = (rot + 1) % 4; changed = true; build(); };
+      $('pa-ratios').onclick = function (e) {
+        var r = e.target.getAttribute && e.target.getAttribute('data-r'); if (r == null) return;
+        if (r === 'reset') { crop = { x: 0, y: 0, w: base.width, h: base.height }; ratio = 0; draw(); }
+        else if (r === '0') ratio = 0; else setRatio(parseFloat(r));
+      };
+      var drag = null, MIN = 40;
+      box.addEventListener('pointerdown', function (e) {
+        var c = e.target.getAttribute && e.target.getAttribute('data-c');
+        drag = { m: c || 'move', x: e.clientX, y: e.clientY, o: { x: crop.x, y: crop.y, w: crop.w, h: crop.h } };
+        box.setPointerCapture(e.pointerId); e.preventDefault();
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (!drag) return; changed = true;
+        var dx = (e.clientX - drag.x) / scale, dy = (e.clientY - drag.y) / scale, o = drag.o, bw = base.width, bh = base.height;
+        if (drag.m === 'move') { crop.x = Math.min(Math.max(0, o.x + dx), bw - o.w); crop.y = Math.min(Math.max(0, o.y + dy), bh - o.h); }
+        else {
+          var l = o.x, t = o.y, r = o.x + o.w, b = o.y + o.h;
+          if (drag.m[1] === 'l') l = Math.min(Math.max(0, o.x + dx), r - MIN); else r = Math.max(Math.min(bw, r + dx), l + MIN);
+          if (drag.m[0] === 't') t = Math.min(Math.max(0, o.y + dy), b - MIN); else b = Math.max(Math.min(bh, b + dy), t + MIN);
+          if (ratio) {
+            var w = r - l, h = w / ratio; if (drag.m[0] === 't') t = b - h; else b = t + h;
+            if (t < 0 || b > bh) { h = Math.min(drag.m[0] === 't' ? b : bh - t, bh); w = h * ratio; if (drag.m[1] === 'l') l = r - w; else r = l + w; if (drag.m[0] === 't') t = b - h; else b = t + h; }
+          }
+          crop = { x: l, y: t, w: r - l, h: b - t };
+        }
+        draw();
+      });
+      box.addEventListener('pointerup', function () { drag = null; });
+      box.addEventListener('pointercancel', function () { drag = null; });
+      function close(v) { window.removeEventListener('resize', onr); root.remove(); resolve(v); }
+      function onr() { if (base) draw(); }
+      window.addEventListener('resize', onr);
+      $('pa-as').onclick = function () { close(null); };
+      $('pa-cancel').onclick = function () { close('abort'); };
+      $('pa-ok').onclick = function () {
+        if (!changed) { close(null); return; }
+        var o = document.createElement('canvas'); o.width = Math.round(crop.w); o.height = Math.round(crop.h);
+        var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, o.width, o.height);
+        c.drawImage(base, Math.round(crop.x), Math.round(crop.y), o.width, o.height, 0, 0, o.width, o.height);
+        o.toBlob(function (bl) {
+          if (!bl) { info.textContent = 'تعذّر تجهيز الصورة، استخدم الأصلية.'; return; }
+          var nm = (file.name || '').replace(/\.[^.]*$/, ''); if (!/^[\w-]+$/.test(nm)) nm = 'photo-' + Date.now().toString(36);
+          close(new File([bl], nm + '.jpg', { type: 'image/jpeg' }));
+        }, 'image/jpeg', Q);
+      };
+      build();
+    });
+  }
+})();
