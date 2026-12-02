@@ -118,7 +118,7 @@ Promise.all([
     head.appendChild(idw); a.appendChild(head);
     if (p.title) { var h = document.createElement('h4'); h.textContent = p.title; a.appendChild(h); }
     var b = document.createElement('div'); b.className = 'fz-pbody'; var full = String(p.body || ''), cut = false;
-    (function () { var ls = full.replace(/^\s+/, '').split('\n'), out = [], n = 0; for (var q = 0; q < ls.length; q++) { if (!ls[q].trim()) { if (out.length) break; else continue; } if (out.length >= 3 || n + ls[q].length > 220) { if (out.length) break; } out.push(ls[q]); n += ls[q].length; } var ex = out.join('\n'); if (ex.length < full.trim().length) { full = ex; cut = true; } })();
+    (function () { var t = full.replace(/^\s+/, '').replace(/\s+$/, ''); if (t.length > 80) { var c = t.slice(0, 80), k = t.charAt(80); if (!/\s/.test(k)) { var i = c.search(/\s\S*$/); if (i > 0) c = c.slice(0, i); } full = c.replace(/\s+$/, ''); cut = true; } })();
     b.textContent = full; a.appendChild(b);
     if (String(p.body || '').trim()) { var pg = (String(p.date || '').trim().slice(0, 10) || 'post') + '-' + p._i; if (cut) { var mo = document.createElement('a'); mo.className = 'fz-pmore'; mo.textContent = 'المزيد'; mo.href = 'posts/' + pg + '.html'; mo.style.cssText = 'color:#1f4d3d;font-weight:700;text-decoration:underline'; b.appendChild(document.createTextNode(' … ')); b.appendChild(mo); } a.style.cursor = 'pointer'; a.onclick = function () { if (window.getSelection && String(window.getSelection()).length) return; location.href = 'posts/' + pg + '.html'; }; }
     box.appendChild(a);
