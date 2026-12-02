@@ -88,16 +88,24 @@ def page(title, metadesc, url, og_img, og_type, jsonld, body, extra_css=""):
 """
 
 PAGE_CSS = """
+@font-face{font-family:"FzAmiriQuran";src:url(/fonts/AmiriQuran-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC;font-display:swap}
+@font-face{font-family:"FzAmiriQuran";src:url(/fonts/AmiriQuran-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 .cl-h{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-size:20px;color:#17332a;margin:26px 0 8px;padding-inline-start:12px;border-inline-start:4px solid #e6c97a}
 .cl-p{font-size:18px;line-height:2;color:#2b4a3e;margin:10px 0;white-space:pre-line}
 .cl-src{font-size:14px;line-height:1.9;color:#6b7f76;margin:22px 0 4px}
 .cl-src a{color:inherit;text-decoration:underline}
 .cl-sh{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-size:17px;color:#8a6d1f;margin:16px 0 0}
 .cl-list{margin:6px 0 14px;padding-inline-start:28px;font-size:18px;line-height:2.1;color:#2b4a3e}
-.cl-list li::marker{color:#1f4d3d;font-weight:700}"""
+.cl-list li::marker{color:#1f4d3d;font-weight:700}
+.cl-verse{margin:14px 0 18px;padding:18px 16px;background:#fff;border:1.5px solid #e6c97a;border-radius:20px;box-shadow:0 4px 18px rgba(31,77,61,.07);font-family:"FzAmiriQuran","FzAmiri","Amiri","Noto Naskh Arabic",serif;font-size:24px;line-height:2.1;color:#6e5a22;text-align:center}"""
 RESERVED = {"index", "404", "google38bf9297b07fb11f"}
+HOME_STYLE = "color:inherit;text-decoration:underline;text-decoration-color:rgba(230,201,122,.9);text-underline-offset:5px"
 HOME_A = '<a href="college.html" style="color:inherit;text-decoration:underline;text-decoration-color:rgba(230,201,122,.9);text-underline-offset:5px">'
 HOME_TXT = "كلية أصول الدين والدعوة، جامعة الأزهر"
+HOME_LINKS = [
+    ("college", '<p class="fz-aff" style="text-align:center">', HOME_TXT, "</p>", HOME_STYLE),
+    ("hud-88", '<section class="fz-phrase" id="phrase"><span>', "إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ", "</span></section>", "color:inherit;text-decoration:none"),
+]
 
 def render_blocks(blocks):
     out = ""
@@ -108,6 +116,10 @@ def render_blocks(blocks):
             if not tx: continue
             tag, cls = {"heading": ("h3", "cl-h"), "subheading": ("h4", "cl-sh"), "paragraph": ("p", "cl-p")}[t]
             out += f'    <{tag} class="{cls}">{esc(tx)}</{tag}>\n'
+        elif t == "verse":
+            tx = (b.get("text") or "").strip()
+            if not tx: continue
+            out += f'    <p class="cl-verse">{esc(tx)}</p>\n'
         elif t == "list":
             items = [str(i).strip() for i in (b.get("items") or []) if str(i).strip()]
             if not items: continue
@@ -155,16 +167,17 @@ def build_pages(urls):
             try:
                 if MARK in open(fp, encoding="utf-8").read(): os.remove(fp); print("deleted stale", fp)
             except OSError: pass
-    # homepage line: link to the college page only while that page exists
+    # homepage: these lines link to their page only while that page exists
     ip = os.path.join(ROOT, "index.html")
     if os.path.exists(ip):
-        h = open(ip, encoding="utf-8").read()
-        pre = '<p class="fz-aff" style="text-align:center">'
-        linked, plain = f"{pre}{HOME_A}{HOME_TXT}</a></p>", f"{pre}{HOME_TXT}</p>"
-        want = linked if "college.html" in files else plain
-        have = linked if linked in h else (plain if plain in h else None)
-        if have and have != want:
-            open(ip, "w", encoding="utf-8").write(h.replace(have, want)); print("updated homepage college line")
+        h = open(ip, encoding="utf-8").read(); h0 = h
+        for slug, pre, txt, post, style in HOME_LINKS:
+            a_open = f'<a href="{slug}.html" style="{style}">'
+            linked, plain = f"{pre}{a_open}{txt}</a>{post}", f"{pre}{txt}{post}"
+            want = linked if f"{slug}.html" in files else plain
+            have = linked if linked in h else (plain if plain in h else None)
+            if have and have != want: h = h.replace(have, want)
+        if h != h0: open(ip, "w", encoding="utf-8").write(h); print("updated homepage links")
     return True
 
 def write_dir(dirname, files):
