@@ -27,7 +27,7 @@ collections:
               - { name: title, label: العنوان داخل الفيديو, widget: string, hint: "العنوان الكامل مع الهاشتاج - يظهر في صفحة الفيديو وفي جوجل" }
               - { name: file, label: ملف الفيديو mp4, widget: file, required: false, hint: اختار ملف الفيديو من جهازك، وبعدها اضغط حفظ }
               - { name: poster, label: صورة الغلاف, widget: image, required: false, hint: الصورة اللي تظهر على كارت الفيديو قبل التشغيل }
-              - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. بتظهر في صفحة الفيديو الخاصة وبتخلي جوجل يلاقيها. سيبها فاضية والصفحة هتفضل عنوان وفيديو بس." }
+              - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. بتظهر في صفحة الفيديو الخاصة وبتخلي جوجل يلاقيها. كلمة تتداس وتفتح صفحة: [الكلمة](الرابط)" }
   - name: photos
     label: الصور
     files:
@@ -44,7 +44,7 @@ collections:
             summary: "{{fields.caption}}"
             fields:
               - { name: image, label: الصورة, widget: image, media_folder: /photos, public_folder: /photos, hint: اختار الصورة من جهازك، ولتغييرها اختار صورة تانية }
-              - { name: caption, label: وصف الصورة, widget: text, required: false, hint: يظهر تحت الصورة عند فتحها }
+              - { name: caption, label: وصف الصورة, widget: text, required: false, hint: "يظهر تحت الصورة عند فتحها. كلمة تتداس وتفتح صفحة: [الكلمة](الرابط) - مثال: [اقرأ التفسير](/hud-88.html)" }
   - name: posts
     label: مقالات ومنشورات
     files:
@@ -62,7 +62,7 @@ collections:
             fields:
               - { name: title, label: العنوان, widget: string, required: false, hint: اختياري - سيبه فاضي لو المنشور من غير عنوان }
               - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, default: "{{now}}" }
-              - { name: body, label: النص, widget: text }
+              - { name: body, label: النص, widget: text, hint: "عايز كلمة تتداس وتفتح صفحة أو لينك؟ اكتبها كده: [الكلمة](الرابط) - مثال: [اقرأ التفسير](/hud-88.html) أو [المصدر](https://example.com)" }
   - name: pages
     label: صفحات
     label_singular: صفحة
@@ -76,6 +76,18 @@ collections:
     fields:
       - { name: title, label: عنوان الصفحة, widget: string, hint: العنوان الكبير اللي فوق الصفحة وفي تبويب المتصفح }
       - { name: slug, label: اسم الصفحة في الرابط (حروف إنجليزي صغيرة وأرقام وشرطة فقط), widget: string, pattern: ["^[a-z0-9-]+$", "حروف إنجليزي صغيرة وأرقام وشرطة فقط"], hint: "مثال: college يعني الرابط /college.html. اكتبه مرة واحدة عند إنشاء الصفحة ومتغيّرهوش بعد كده. الصفحة الحالية للكلية اسمها college." }
+
+      - name: home_place
+        label: مكان الصفحة في الصفحة الرئيسية
+        widget: select
+        default: none
+        options:
+          - { label: "ماتظهرش في الرئيسية (توصل بالرابط بس)", value: none }
+          - { label: "داخل قسم الفيديوهات", value: videos }
+          - { label: "داخل قسم الصور", value: photos }
+          - { label: "داخل قسم المنشورات", value: posts }
+          - { label: "قسم لوحدها في آخر الرئيسية", value: own }
+        hint: "اختار مكانها: جوه قسم موجود (يظهر لينك باسمها في آخر القسم)، أو قسم لوحدها في آخر الصفحة الرئيسية (عنوانها ومحتواها يظهروا هناك)."
       - { name: description, label: وصف الصفحة لجوجل (اختياري), widget: text, required: false, hint: "جملة أو اتنين يظهروا تحت اسم الصفحة في نتائج جوجل. لو فاضي بنستخدم أول فقرة." }
       - name: blocks
         label: محتوى الصفحة (بالترتيب من فوق لتحت)
@@ -149,17 +161,17 @@ collections:
             required: false
             add_to_top: true
             label_singular: رابط
-            summary: "{{fields.label}} - {{fields.url}}"
+            summary: "{{fields.label}} {{fields.icon}} {{fields.url}}"
             fields:
               - { name: label, label: اسم الرابط (الكلمة اللي تظهر), widget: string, required: false, hint: "مثال: انستجرام. سيبه فاضي لو عايز الأيقونة أو الصورة لوحدها من غير كلام" }
-              - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string }
+              - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string, required: false, hint: "سيبه فاضي لو اللينك مش متاح دلوقتي — الأيقونة هتظهر ولما حد يدوس عليها هتطلع رسالة (لم يتم إضافة رابط)" }
               - name: place
                 label: مكان ظهوره
                 widget: select
-                default: links
+                default: bottom
                 options:
-                  - { label: "جنب أزرار فيسبوك وتيك توك", value: links }
-                  - { label: "آخر الصفحة الرئيسية", value: end }
+                  - { label: "الصف العلوي (جنب فيسبوك/تيك توك/يوتيوب)", value: top }
+                  - { label: "صف الأيقونات في آخر الصفحة", value: bottom }
               - name: style
                 label: شكله
                 widget: select
@@ -184,7 +196,7 @@ collections:
                   - { label: "فيسبوك", value: facebook }
                   - { label: "تيك توك", value: tiktok }
               - { name: image, label: الصورة (لو اخترت شكل صورة), widget: image, media_folder: /img, public_folder: /img, required: false }
-              - { name: show, label: ظاهر على الموقع, widget: boolean, default: true, required: false }
+              - { name: show, label: ظاهر على الموقع (شيل العلامة عشان تخفيه), widget: boolean, default: true, required: false }
       - name: look
         label: شكل الموقع وصورة معاينة اللينك
         file: data/settings.json
@@ -312,4 +324,3 @@ collections:
                 - { label: الفيديوهات, value: videos }
                 - { label: الصور, value: photos }
                 - { label: المقالات والمنشورات, value: posts }
-
