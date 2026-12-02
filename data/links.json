@@ -1,11 +1,83 @@
 {
   "links": [
     {
+      "label": "فيسبوك",
+      "url": "https://www.facebook.com/share/19qELrPVsx/",
+      "place": "top",
+      "style": "icon",
+      "icon": "facebook",
+      "show": true
+    },
+    {
+      "label": "تيك توك",
+      "url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
+      "place": "top",
+      "style": "icon",
+      "icon": "tiktok",
+      "show": true
+    },
+    {
       "label": "يوتيوب",
       "url": "https://youtube.com/@faris_ayman",
-      "place": "links",
+      "place": "top",
       "style": "icon",
       "icon": "youtube",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "https://www.facebook.com/share/19qELrPVsx/",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "facebook",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "tiktok",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "https://youtube.com/@faris_ayman",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "youtube",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "instagram",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "whatsapp",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "telegram",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "x",
       "show": true
     }
   ]
