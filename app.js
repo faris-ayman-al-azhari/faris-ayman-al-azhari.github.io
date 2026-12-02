@@ -13,7 +13,7 @@ function fzMore(items, first, step, label, after, onshow) {
 // Videos come from data/videos.json, which the admin page (/admin) edits.
 fetch('data/videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
   var classes = ['fz-g1', 'fz-g2', 'fz-g3'];
-  var reels = (d.videos || []).map(function (v, i) { return { t: v.title, c: classes[i % 3], src: v.file || '', poster: v.poster || '' }; });
+  var reels = (d.videos || []).map(function (v, i) { return { t: v.home_title || v.title, c: classes[i % 3], src: v.file || '', poster: v.poster || '' }; });
 var home = document.getElementById('home'), viewer = document.getElementById('viewer'),
     feed = document.getElementById('feed'), count = document.getElementById('count'),
     gallery = document.getElementById('gallery');
