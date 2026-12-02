@@ -1,0 +1,17 @@
+{
+  "title": "صفحة تجريبية TEST",
+  "slug": "test-page",
+  "home_place": "own",
+  "description": "",
+  "blocks": [
+    {
+      "type": "link",
+      "text": "رابط تجريبي",
+      "url": "https://example.com"
+    },
+    {
+      "type": "paragraph",
+      "text": "دي فقرة تجريبية فيها [كلمة تجريبية](https://example.com) للتجربة"
+    }
+  ]
+}
