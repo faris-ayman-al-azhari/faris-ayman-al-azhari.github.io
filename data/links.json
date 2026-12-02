@@ -74,18 +74,18 @@
     },
     {
       "label": "",
-      "url": "https://youtube.com/@faris_ayman",
-      "place": "bottom",
-      "style": "icon",
-      "icon": "youtube",
-      "show": true
-    },
-    {
-      "label": "",
       "url": "",
       "place": "bottom",
       "style": "icon",
       "icon": "logo",
+      "show": true
+    },
+    {
+      "label": "",
+      "url": "https://youtube.com/@faris_ayman",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "youtube",
       "show": true
     }
   ]
