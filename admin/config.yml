@@ -138,6 +138,53 @@ collections:
   - name: settings
     label: إعدادات الموقع
     files:
+      - name: links
+        label: روابط إضافية (لينكات تظهر في المكان اللي تختاره)
+        file: data/links.json
+        format: json
+        fields:
+          - name: links
+            label: الروابط
+            widget: list
+            required: false
+            add_to_top: true
+            label_singular: رابط
+            summary: "{{fields.label}} - {{fields.url}}"
+            fields:
+              - { name: label, label: اسم الرابط (الكلمة اللي تظهر), widget: string, required: false, hint: "مثال: انستجرام. سيبه فاضي لو عايز الأيقونة أو الصورة لوحدها من غير كلام" }
+              - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string }
+              - name: place
+                label: مكان ظهوره
+                widget: select
+                default: links
+                options:
+                  - { label: "جنب أزرار فيسبوك وتيك توك", value: links }
+                  - { label: "آخر الصفحة الرئيسية", value: end }
+              - name: style
+                label: شكله
+                widget: select
+                default: word
+                options:
+                  - { label: "كلمة (الاسم اللي كتبته)", value: word }
+                  - { label: "الرابط نفسه ظاهر", value: url }
+                  - { label: "أيقونة (لوجو أو منصة زي انستجرام)", value: icon }
+                  - { label: "صورة ترفعها", value: image }
+              - name: icon
+                label: الأيقونة (لو اخترت شكل أيقونة)
+                widget: select
+                default: logo
+                required: false
+                options:
+                  - { label: "اللوجو بتاعك", value: logo }
+                  - { label: "انستجرام", value: instagram }
+                  - { label: "يوتيوب", value: youtube }
+                  - { label: "إكس (تويتر)", value: x }
+                  - { label: "تيليجرام", value: telegram }
+                  - { label: "واتساب", value: whatsapp }
+                  - { label: "فيسبوك", value: facebook }
+                  - { label: "تيك توك", value: tiktok }
+              - { name: image, label: الصورة (لو اخترت شكل صورة), widget: image, media_folder: /img, public_folder: /img, required: false }
+              - { name: show, label: ظاهر على الموقع, widget: boolean, default: true, required: false }
       - name: look
         label: شكل الموقع وصورة معاينة اللينك
         file: data/settings.json
@@ -265,3 +312,4 @@ collections:
                 - { label: الفيديوهات, value: videos }
                 - { label: الصور, value: photos }
                 - { label: المقالات والمنشورات, value: posts }
+
