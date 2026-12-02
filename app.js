@@ -243,7 +243,6 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   } catch (e) {}
 }).catch(function () {});
 
-function fzTagAlt(c){var t="#فارس_أيمن_الأزهري";c=String(c||"");return c.indexOf(t)>=0?c:(c?c+" "+t:c);}
 // Photos come from data/photos.json, edited in /admin. The section always shows; with no photos it shows an empty message.
 fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
   var ok = /^\/?(photos|img)\/[^?#\\]+$/;
@@ -255,13 +254,13 @@ fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.js
   var emp = document.getElementById('photoempty'); if (emp) emp.remove();
   list.forEach(function (p, i) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'fz-ph';
-    var im = document.createElement('img'); im.src = p.src; im.alt = fzTagAlt(p.cap); im.loading = 'lazy'; b.appendChild(im);
+    var im = document.createElement('img'); im.src = p.src; im.alt = p.cap; im.loading = 'lazy'; b.appendChild(im);
     if (p.cap) { var s = document.createElement('span'); s.textContent = p.cap.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'); b.appendChild(s); }
     b.onclick = function () { if (p.page) location.href = 'photos/' + p.page + '.html'; else openP(i); };
     grid.appendChild(b);
   });
   fzMore([].slice.call(grid.querySelectorAll('.fz-ph')), 4, 4, 'المزيد من الصور', grid);
-  function show(i) { cur = (i + list.length) % list.length; var p = list[cur]; img.src = p.src; img.alt = fzTagAlt(p.cap); cap.textContent = ""; fzLinky(cap, p.cap); cnt.textContent = (cur + 1) + ' من ' + list.length; dl.href = p.src; dl.setAttribute('download', decodeURIComponent(p.src.split('/').pop())); document.getElementById('lbprev').hidden = document.getElementById('lbnext').hidden = list.length < 2; }
+  function show(i) { cur = (i + list.length) % list.length; var p = list[cur]; img.src = p.src; img.alt = p.cap; cap.textContent = ""; fzLinky(cap, p.cap); cnt.textContent = (cur + 1) + ' من ' + list.length; dl.href = p.src; dl.setAttribute('download', decodeURIComponent(p.src.split('/').pop())); document.getElementById('lbprev').hidden = document.getElementById('lbnext').hidden = list.length < 2; }
   var scrollY0 = 0;
   function openP(i) { if (!(history.state && history.state.fzp)) history.pushState({ fzp: 1 }, ''); scrollY0 = window.scrollY; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; }
   function closeP() { lb.hidden = true; document.body.style.overflow = ''; img.removeAttribute('src'); }
