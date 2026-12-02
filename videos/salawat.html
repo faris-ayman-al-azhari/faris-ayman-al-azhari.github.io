@@ -18,9 +18,20 @@
 .vp-wrap{background:#fff;border-radius:28px 28px 0 0;margin-top:6px;padding:14px 20px 48px;min-height:60vh}
 .vp-title{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-size:24px;line-height:1.5;color:#17332a;margin:14px 0 14px;display:flex;align-items:center;gap:12px}
 .vp-title::after{content:"";flex:1;height:2px;background:rgba(31,77,61,.25)}
-.vp-video{width:100%;border-radius:14px;background:#000;display:block}
+.vp-video,.vp-img{width:100%;border-radius:14px;background:#000;display:block}
+.vp-img{background:none;height:auto}
 .vp-text{font-size:18px;line-height:2;color:#2b4a3e;margin:18px 0;white-space:pre-line}
-.vp-back{display:inline-block;margin-top:24px;color:#1f4d3d;font-weight:700;text-decoration:none;font-size:17px}
+.vp-date{color:#5d7a6d;font-size:15px;margin:0 0 8px}
+.vp-nav{display:flex;justify-content:space-between;gap:10px;margin:22px 0 6px}
+.vp-nav a{flex:1;text-align:center;background:#1f4d3d;color:#f4efe4;text-decoration:none;border-radius:12px;padding:12px 8px;font-size:16px;font-weight:700}
+.vp-more{margin:26px 0 0}
+.vp-more h3{font-size:19px;color:#17332a;margin:0 0 10px}
+.vp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vp-grid a{display:block;text-decoration:none;color:#17332a;background:#f1f6f2;border-radius:12px;overflow:hidden;font-size:15px;line-height:1.5}
+.vp-grid img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#1f4d3d}
+.vp-grid span{display:block;padding:8px 10px}
+.vp-dlbtn{display:block;margin:14px 0 0;color:#1f4d3d;font-weight:700;text-decoration:underline;font-size:16px}
+.vp-back{display:block;margin-top:24px;color:#1f4d3d;font-weight:700;text-decoration:none;font-size:17px}
 </style>
 </head>
 <body>
@@ -34,14 +45,18 @@
     </div>
     <div class="fz-fig"><img src="/img/fares.png" alt="فارس أيمن - Faris Ayman" width="230" height="295"></div>
   </header>
-
   <div class="vp-wrap">
     <h2 class="vp-title">إيه اللي مانعك؟</h2>
-    <video class="vp-video" controls playsinline preload="metadata"
-           poster="https://faris-ayman-al-azhari.github.io/video/salawat.jpg"
-           src="https://faris-ayman-al-azhari.github.io/video/salawat.mp4"></video>
-
-    <a class="vp-back" href="/#gallery">→ رجوع لمعرض الفيديوهات</a>
+    <video class="vp-video" controls playsinline preload="metadata" poster="https://faris-ayman-al-azhari.github.io/video/salawat.jpg" src="https://faris-ayman-al-azhari.github.io/video/salawat.mp4"></video>
+    <nav class="vp-nav" aria-label="التنقل بين الفيديوهات">
+      <a href="/videos/transit.html" rel="next">← التالي</a>
+    </nav>
+    <section class="vp-more"><h3>فيديوهات أخرى</h3><div class="vp-grid">
+      <a href="/videos/transit.html"><img src="/video/transit.jpg" alt="" loading="lazy"><span>مش مجرد كرسي</span></a>
+      <a href="/videos/tired-moment.html"><img src="/video/tired-moment.jpg" alt="" loading="lazy"><span>تعب لحظة.. راحة أبدية</span></a>
+    </div></section>
+    <a class="vp-back" href="/#gallery">→ رجوع للصفحة الرئيسية</a>
+    <script>window.addEventListener("load",function(){var v=document.querySelector(".vp-video");if(v)v.scrollIntoView({block:"start"})})</script>
   </div>
 </main>
 </body>
