@@ -62,6 +62,65 @@ collections:
               - { name: title, label: العنوان, widget: string, required: false, hint: اختياري - سيبه فاضي لو المنشور من غير عنوان }
               - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, default: "{{now}}" }
               - { name: body, label: النص, widget: text }
+  - name: pages
+    label: صفحة الكلية وصفحات أخرى
+    label_singular: صفحة
+    folder: data/pages
+    extension: json
+    format: json
+    create: true
+    delete: true
+    slug: "{{fields.slug}}"
+    summary: "{{title}}"
+    fields:
+      - { name: title, label: عنوان الصفحة, widget: string, hint: العنوان الكبير اللي فوق الصفحة وفي تبويب المتصفح }
+      - { name: slug, label: اسم الصفحة في الرابط (حروف إنجليزي صغيرة وأرقام وشرطة فقط), widget: string, pattern: ["^[a-z0-9-]+$", "حروف إنجليزي صغيرة وأرقام وشرطة فقط"], hint: "مثال: college يعني الرابط /college.html. اكتبه مرة واحدة عند إنشاء الصفحة ومتغيّرهوش بعد كده. الصفحة الحالية للكلية اسمها college." }
+      - { name: description, label: وصف الصفحة لجوجل (اختياري), widget: text, required: false, hint: "جملة أو اتنين يظهروا تحت اسم الصفحة في نتائج جوجل. لو فاضي بنستخدم أول فقرة." }
+      - name: blocks
+        label: محتوى الصفحة (بالترتيب من فوق لتحت)
+        label_singular: جزء
+        widget: list
+        typeKey: type
+        summary: "{{fields.text}}"
+        hint: "اضغط إضافة واختار نوع الجزء: عنوان، عنوان فرعي، فقرة، قائمة، أو سطر مصدر. استخدم الأسهم لتغيير الترتيب وسلة المهملات للحذف."
+        types:
+          - name: heading
+            label: عنوان
+            widget: object
+            summary: "عنوان: {{fields.text}}"
+            fields:
+              - { name: text, label: النص, widget: string }
+          - name: subheading
+            label: عنوان فرعي (صغير)
+            widget: object
+            summary: "عنوان فرعي: {{fields.text}}"
+            fields:
+              - { name: text, label: النص, widget: string }
+          - name: paragraph
+            label: فقرة
+            widget: object
+            summary: "{{fields.text}}"
+            fields:
+              - { name: text, label: النص, widget: text }
+          - name: list
+            label: قائمة
+            widget: object
+            summary: "قائمة"
+            fields:
+              - { name: ordered, label: "مرقمة (1، 2، 3)", widget: boolean, default: true, required: false, hint: "اقفلها لو عايز نقط بدل الأرقام" }
+              - name: items
+                label: عناصر القائمة
+                label_singular: عنصر
+                widget: list
+                field: { name: item, label: العنصر, widget: string }
+          - name: note
+            label: سطر مصدر صغير (آخر الصفحة) مع رابط
+            widget: object
+            summary: "مصدر: {{fields.text}}"
+            fields:
+              - { name: text, label: الكلام قبل الرابط, widget: string, hint: "مثال: تم نقل هذه المعلومات من" }
+              - { name: link_text, label: كلمة الرابط, widget: string, required: false }
+              - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string, required: false }
   - name: settings
     label: إعدادات الموقع
     files:
