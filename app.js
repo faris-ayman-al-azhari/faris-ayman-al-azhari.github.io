@@ -343,3 +343,72 @@ fetch('data/links.json', { cache: 'no-cache' }).then(function (r) { return r.jso
     if (endbox) endbox.appendChild(mk(l));
   });
 }).catch(function () {});
+
+// ===== "ثبّت الموقع" banner: shown once; if dismissed it returns after 1 day; never in an installed app.
+// Texts come from data/settings.json (banner.*), editable in /admin under شكل الموقع.
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
+fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (st) {
+  var b = (st && st.banner) || {};
+  if (b.show === false) return;
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+  if (navigator.standalone) return;
+  var KEY = 'fz-pwa-hide-until';
+  if ((+localStorage.getItem(KEY) || 0) > Date.now()) return;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  window.addEventListener('appinstalled', function () { var s0 = document.getElementById('fzPwa'); if (s0) s0.remove(); });
+  function hide(el) { el.remove(); localStorage.setItem(KEY, String(Date.now() + 24 * 3600 * 1000)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function showSteps(sheet) {
+    var bg = el('div', 'fz-pwa-steps-bg');
+    var box = el('div', 'fz-pwa-steps');
+    box.appendChild(el('h4', '', 'خطوتين ويكون على موبايلك:'));
+    var share = '<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 6l4-3 4 3"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>';
+    var plus = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 9v6"/><path d="M9 12h6"/></svg>';
+    var menu = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
+    var steps = ios
+      ? [[share, 'دوس على زرار «مشاركة» تحت في سفاري'], [plus, 'اختار «إضافة إلى الشاشة الرئيسية» (Add to Home Screen)'], [plus, 'دوس «إضافة» فوق على اليمين']]
+      : [[menu, 'دوس على قائمة المتصفح (⋮) فوق'], [plus, 'اختار «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»'], [plus, 'أكّد بـ «إضافة»']];
+    var ol = el('ol');
+    steps.forEach(function (st2) {
+      var li = el('li');
+      var ic = el('span', 'fz-pwa-ic'); ic.innerHTML = st2[0];
+      li.appendChild(ic); li.appendChild(el('span', '', st2[1]));
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    var done = el('button', 'fz-pwa-done', 'تمام، فهمت');
+    done.type = 'button';
+    done.addEventListener('click', function () { bg.remove(); hide(sheet); });
+    box.appendChild(done);
+    bg.appendChild(box);
+    bg.addEventListener('click', function (e) { if (e.target === bg) { bg.remove(); hide(sheet); } });
+    document.body.appendChild(bg);
+  }
+  setTimeout(function () {
+    if (document.getElementById('fzPwa')) return;
+    var sheet = el('div', 'fz-pwa-sheet'); sheet.id = 'fzPwa';
+    var x = el('button', 'fz-pwa-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'إغلاق');
+    x.addEventListener('click', function () { hide(sheet); });
+    sheet.appendChild(x);
+    sheet.appendChild(el('h4', '', String(b.title || 'عجبك المحتوى؟')));
+    var p = el('p'); p.textContent = String(b.body || '');
+    sheet.appendChild(p);
+    var act = el('div', 'fz-pwa-actions');
+    var btn = el('button', 'fz-pwa-btn', '⊕ ' + String(b.button || 'ثبّت الموقع')); btn.type = 'button';
+    var later = el('button', 'fz-pwa-later', String(b.later || 'مش دلوقتي')); later.type = 'button';
+    later.addEventListener('click', function () { hide(sheet); });
+    btn.addEventListener('click', function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function (ch) { if (ch && ch.outcome === 'accepted') sheet.remove(); else hide(sheet); deferred = null; });
+      } else {
+        showSteps(sheet);
+      }
+    });
+    act.appendChild(btn); act.appendChild(later);
+    sheet.appendChild(act);
+    document.body.appendChild(sheet);
+  }, 2500);
+}).catch(function () {});
