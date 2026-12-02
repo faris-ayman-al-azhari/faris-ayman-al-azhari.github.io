@@ -10,10 +10,6 @@ SUFFIX = "فارس أيمن الأزهري"
 STATIC_PAGES = []  # hand-made pages that must stay in the sitemap (college now comes from data/pages/)
 
 def esc(s): return html.escape(s, quote=True)
-HASHTAG = "#فارس_أيمن_الأزهري"
-def with_tag(t):
-    t = (t or "").strip()
-    return t if HASHTAG in t else (t + " " + HASHTAG).strip()
 LINK_RE = re.compile(r"\[([^\]\[]+)\]\((https?://[^\s)]+|/[^\s)]+)\)")
 def linkify(text):
     text = text or ""
@@ -328,13 +324,13 @@ def main():
     for k, (s, img, ph) in enumerate(phs):
         cap = (ph.get("caption") or "").strip()
         has_words = bool(re.search(r"\w", cap))
-        alt = with_tag(cap) if has_words else "صورة من موقع فارس أيمن الأزهري " + HASHTAG
+        alt = cap if has_words else "صورة من موقع فارس أيمن الأزهري"
         title = cap.split("\n")[0][:60] if has_words else "صورة"
         iurl = f"{SITE}/{img}"; url = f"{SITE}/photos/{s}.html"
         md = cap[:150] if has_words else "صورة من موقع فارس أيمن الأزهري."
         ld = {"@context":"https://schema.org","@type":"ImageObject","contentUrl":iurl,"inLanguage":"ar",
               "author":{"@type":"Person","name":SUFFIX,"url":SITE+"/"}}
-        if has_words: ld["caption"] = with_tag(cap)
+        if has_words: ld["caption"] = cap
         b = f'    <h2 class="vp-title">{esc(title)}</h2>\n'
         b += f'    <img class="vp-img" src="{iurl}" alt="{esc(alt)}">\n'
         if has_words: b += f'    <p class="vp-text">{linkify(cap)}</p>\n'
@@ -350,7 +346,7 @@ def main():
         b += '    <a class="vp-back" href="/#photosec">→ رجوع للصفحة الرئيسية</a>'
         files[f"{s}.html"] = page(title, md, url, iurl, "website", ld, b)
         urls.append(url)
-        simgs[url] = (iurl, with_tag(title))
+        simgs[url] = (iurl, title)
     write_dir("photos", files)
 
     build_pages(urls)
