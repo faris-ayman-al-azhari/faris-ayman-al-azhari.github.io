@@ -1,0 +1,12 @@
+{
+  "links": [
+    {
+      "label": "يوتيوب",
+      "url": "https://youtube.com/@faris_ayman",
+      "place": "links",
+      "style": "icon",
+      "icon": "youtube",
+      "show": true
+    }
+  ]
+}
