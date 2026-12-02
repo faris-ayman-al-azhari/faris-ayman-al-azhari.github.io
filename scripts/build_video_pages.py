@@ -284,7 +284,7 @@ def main():
             b += '    <section class="vp-more"><h3>فيديوهات أخرى</h3><div class="vp-grid">\n'
             for s2, v2 in others:
                 p2 = (v2.get("poster") or "").lstrip("/")
-                im = f'<img src="/{p2}" alt="" loading="lazy">' if p2 else ""
+                im = f'<img src="/{p2}" alt="{esc((v2.get("title") or "فيديو").strip())}" loading="lazy">' if p2 else ""
                 b += f'      <a href="/videos/{s2}.html">{im}<span>{esc((v2.get("title") or "فيديو").strip())}</span></a>\n'
             b += '    </div></section>\n'
         b += '    <a class="vp-back" href="/#gallery">→ رجوع للصفحة الرئيسية</a>'
@@ -316,7 +316,7 @@ def main():
     write_dir("posts", files)
 
     # ---- photos
-    seen = set(); files = {}; phs = []
+    seen = set(); files = {}; phs = []; simgs = {}
     for ph in load("photos.json", "photos"):
         img = (ph.get("image") or "").lstrip("/")
         s = slugify(img)
@@ -346,13 +346,20 @@ def main():
         b += '    <a class="vp-back" href="/#photosec">→ رجوع للصفحة الرئيسية</a>'
         files[f"{s}.html"] = page(title, md, url, iurl, "website", ld, b)
         urls.append(url)
+        simgs[url] = (iurl, title)
     write_dir("photos", files)
 
     build_pages(urls)
     write_home_manifest()
 
-    sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-          + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
+    def ue(u):
+        if u in simgs:
+            i, t = simgs[u]
+            return (f"<url><loc>{u}</loc><image:image><image:loc>{i}</image:loc>"
+                    f"<image:title>{esc(t)}</image:title></image:image></url>")
+        return f"<url><loc>{u}</loc></url>"
+    sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+          + "".join(ue(u) for u in urls) + "</urlset>\n")
     sp = os.path.join(ROOT, "sitemap.xml")
     old = open(sp, encoding="utf-8").read() if os.path.exists(sp) else None
     if old != sm: open(sp, "w", encoding="utf-8").write(sm); print("wrote", sp)
