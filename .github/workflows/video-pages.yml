@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - data/videos.json
+      - data/posts.json
+      - data/photos.json
       - scripts/build_video_pages.py
       - .github/workflows/video-pages.yml
   workflow_dispatch:
