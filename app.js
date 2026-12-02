@@ -18,12 +18,13 @@ var home = document.getElementById('home'), viewer = document.getElementById('vi
     feed = document.getElementById('feed'), count = document.getElementById('count'),
     gallery = document.getElementById('gallery');
 function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+var fzSeen = {}; reels.forEach(function (r) { var s = ''; if (r.src) { var f = String(r.src).split('/').pop().replace(/\.[^.]*$/, ''); s = f.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase(); } if (s) { var base = s, n = 2; while (fzSeen[s]) { s = base + '-' + n; n++; } fzSeen[s] = 1; r.page = s; } });
 reels.forEach(function (r, i) {
   var b = el('button', 'fz-card ' + r.c + (i === 0 ? ' fz-big' : '')); b.type = 'button';
   if (r.poster) b.style.backgroundImage = 'linear-gradient(180deg,rgba(12,20,32,.1),rgba(12,20,32,.7)),url(' + r.poster + ')', b.style.backgroundSize = 'cover', b.style.backgroundPosition = 'center';
   b.appendChild(r.src ? el('span', 'fz-play', '▶') : el('span', 'fz-soon', 'الفيديو قريبًا'));
   b.appendChild(el('b', '', r.t));
-  b.onclick = function () { openViewer(i); };
+  b.onclick = function () { if (r.page) location.href = 'videos/' + r.page + '.html'; else openViewer(i); };
   gallery.appendChild(b);
   var a = el('article', 'fz-reel ' + r.c);
   if (r.src) { var v = document.createElement('video'); v.src = r.src; if (r.poster) v.setAttribute('data-poster', r.poster); v.controls = true; v.loop = true; v.preload = 'none'; v.setAttribute('playsinline', ''); v.addEventListener('play', function fzOnly() { feed.querySelectorAll('video').forEach(function (o) { if (o !== v) o.pause(); }); }); a.appendChild(v); var dlv = el('a', 'fz-vdl', 'تنزيل الفيديو'); dlv.href = r.src; dlv.setAttribute('download', decodeURIComponent(String(r.src).split('/').pop())); a.appendChild(dlv); }
@@ -103,7 +104,7 @@ Promise.all([
 ]).then(function (rs) {
   var d = rs[0], s = rs[1] || {};
   var box = document.getElementById('posts'); if (!box) return;
-  var list = (d.posts || []).filter(function (p) { return p && (p.title || p.body); });
+  var list = (d.posts || []).map(function (p, i) { if (p && typeof p === 'object') p._i = i + 1; return p; }).filter(function (p) { return p && (p.title || p.body); });
   if (!list.length) { var e = document.createElement('p'); e.className = 'fz-empty'; e.textContent = 'لا توجد منشورات بعد'; box.appendChild(e); return; }
   var avatar = s.post_avatar || s.portrait || '';
   var pname = [s.name, s.surname].filter(function (x) { return x && String(x).trim(); }).join(' ') || 'فارس أيمن الأزهري';
@@ -116,7 +117,10 @@ Promise.all([
     if (p.date) { var t = document.createElement('time'); t.textContent = String(p.date).slice(0, 10); idw.appendChild(t); }
     head.appendChild(idw); a.appendChild(head);
     if (p.title) { var h = document.createElement('h4'); h.textContent = p.title; a.appendChild(h); }
-    var b = document.createElement('div'); b.className = 'fz-pbody'; b.textContent = p.body || ''; a.appendChild(b);
+    var b = document.createElement('div'); b.className = 'fz-pbody'; var full = String(p.body || ''), cut = false;
+    (function () { var ls = full.replace(/^\s+/, '').split('\n'), out = [], n = 0; for (var q = 0; q < ls.length; q++) { if (!ls[q].trim()) { if (out.length) break; else continue; } if (out.length >= 3 || n + ls[q].length > 220) { if (out.length) break; } out.push(ls[q]); n += ls[q].length; } var ex = out.join('\n'); if (ex.length < full.trim().length) { full = ex; cut = true; } })();
+    b.textContent = full; a.appendChild(b);
+    if (String(p.body || '').trim()) { var pg = (String(p.date || '').trim().slice(0, 10) || 'post') + '-' + p._i; if (cut) { var mo = document.createElement('a'); mo.className = 'fz-pmore'; mo.textContent = 'المزيد'; mo.href = 'posts/' + pg + '.html'; mo.style.cssText = 'color:#1f4d3d;font-weight:700;text-decoration:underline'; b.appendChild(document.createTextNode(' … ')); b.appendChild(mo); } a.style.cursor = 'pointer'; a.onclick = function () { if (window.getSelection && String(window.getSelection()).length) return; location.href = 'posts/' + pg + '.html'; }; }
     box.appendChild(a);
   });
   fzMore([].slice.call(box.querySelectorAll('.fz-post')), 4, 4, 'المزيد من المنشورات', box.lastElementChild);
@@ -231,7 +235,8 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
 // Photos come from data/photos.json, edited in /admin. The section always shows; with no photos it shows an empty message.
 fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
   var ok = /^\/?(photos|img)\/[^?#\\]+$/;
-  var list = (d.photos || []).filter(function (p) { return p && typeof p.image === 'string' && ok.test(p.image) && p.image.indexOf('..') < 0; }).map(function (p) { var s = p.image.charAt(0) === '/' ? p.image : '/' + p.image; return { src: s, cap: String(p.caption || '') }; });
+  var fzPs = {}, fzPm = {}; (d.photos || []).forEach(function (p) { if (!p || typeof p.image !== 'string') return; var f = p.image.replace(/^\/+/, '').split('/').pop().replace(/\.[^.]*$/, ''), sl = f.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase(); if (!sl) return; var base = sl, n = 2; while (fzPs[sl]) { sl = base + '-' + n; n++; } fzPs[sl] = 1; fzPm[p.image] = sl; });
+  var list = (d.photos || []).filter(function (p) { return p && typeof p.image === 'string' && ok.test(p.image) && p.image.indexOf('..') < 0; }).map(function (p) { var s = p.image.charAt(0) === '/' ? p.image : '/' + p.image; return { src: s, cap: String(p.caption || ''), page: fzPm[p.image] || '' }; });
   if (!list.length) return;
   var sec = document.getElementById('photosec'), grid = document.getElementById('photos'), lb = document.getElementById('lb'), home = document.getElementById('home'),
       img = document.getElementById('lbimg'), cap = document.getElementById('lbcap'), cnt = document.getElementById('lbcount'), dl = document.getElementById('lbdl'), cur = 0;
@@ -240,7 +245,7 @@ fetch('data/photos.json', { cache: 'no-cache' }).then(function (r) { return r.js
     var b = document.createElement('button'); b.type = 'button'; b.className = 'fz-ph';
     var im = document.createElement('img'); im.src = p.src; im.alt = p.cap; im.loading = 'lazy'; b.appendChild(im);
     if (p.cap) { var s = document.createElement('span'); s.textContent = p.cap; b.appendChild(s); }
-    b.onclick = function () { openP(i); };
+    b.onclick = function () { if (p.page) location.href = 'photos/' + p.page + '.html'; else openP(i); };
     grid.appendChild(b);
   });
   fzMore([].slice.call(grid.querySelectorAll('.fz-ph')), 4, 4, 'المزيد من الصور', grid);
