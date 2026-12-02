@@ -98,6 +98,7 @@ def page(title, metadesc, url, og_img, og_type, jsonld, body, extra_css=""):
 {body}
   </div>
 </main>
+<script data-goatcounter="https://farisayman.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
