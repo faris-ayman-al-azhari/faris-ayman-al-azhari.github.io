@@ -1,12 +1,6 @@
 {
   "videos": [
     {
-      "title": "اختبار مؤقت TEST-VIDEO",
-      "file": "/video/test-del-me.mp4",
-      "poster": "",
-      "description": ""
-    },
-    {
       "title": "إيه اللي مانعك؟",
       "file": "video/salawat.mp4",
       "poster": "video/salawat.jpg",
