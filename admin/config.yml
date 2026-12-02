@@ -23,7 +23,8 @@ collections:
             label_singular: فيديو
             summary: "{{fields.title}}"
             fields:
-              - { name: title, label: العنوان, widget: string, hint: الاسم اللي يظهر للزائر على الفيديو }
+              - { name: home_title, label: العنوان على الصفحة الرئيسية, widget: string, required: false, hint: "عنوان مختصر يظهر على كارت الفيديو في الرئيسية. لو فاضي بنستخدم العنوان داخل الفيديو." }
+              - { name: title, label: العنوان داخل الفيديو, widget: string, hint: "العنوان الكامل مع الهاشتاج - يظهر في صفحة الفيديو وفي جوجل" }
               - { name: file, label: ملف الفيديو mp4, widget: file, required: false, hint: اختار ملف الفيديو من جهازك، وبعدها اضغط حفظ }
               - { name: poster, label: صورة الغلاف, widget: image, required: false, hint: الصورة اللي تظهر على كارت الفيديو قبل التشغيل }
               - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. بتظهر في صفحة الفيديو الخاصة وبتخلي جوجل يلاقيها. سيبها فاضية والصفحة هتفضل عنوان وفيديو بس." }
@@ -63,7 +64,7 @@ collections:
               - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, default: "{{now}}" }
               - { name: body, label: النص, widget: text }
   - name: pages
-    label: صفحة الكلية وصفحات أخرى
+    label: صفحات
     label_singular: صفحة
     folder: data/pages
     extension: json
@@ -82,7 +83,7 @@ collections:
         widget: list
         typeKey: type
         summary: "{{fields.text}}"
-        hint: "اضغط إضافة واختار نوع الجزء: عنوان، عنوان فرعي، فقرة، قائمة، أو سطر مصدر. استخدم الأسهم لتغيير الترتيب وسلة المهملات للحذف."
+        hint: "اضغط إضافة واختار نوع الجزء: عنوان، عنوان فرعي، فقرة، آية، قائمة، رابط، أو سطر مصدر. استخدم الأسهم لتغيير الترتيب وسلة المهملات للحذف."
         types:
           - name: heading
             label: عنوان
@@ -108,6 +109,13 @@ collections:
             summary: "{{fields.text}}"
             fields:
               - { name: text, label: النص, widget: text }
+          - name: link
+            label: رابط (كلام لما يتداس يفتح لينك)
+            widget: object
+            summary: "رابط: {{fields.text}}"
+            fields:
+              - { name: text, label: الكلام اللي يظهر ويتداس, widget: string, hint: "مثال: اقرأ المزيد هنا" }
+              - { name: url, label: الرابط, widget: string, hint: "لينك كامل يبدأ بـ https لأي موقع، أو صفحة من موقعك مثل /hud-88.html (بتفتح في نفس الصفحة)" }
           - name: list
             label: قائمة
             widget: object
