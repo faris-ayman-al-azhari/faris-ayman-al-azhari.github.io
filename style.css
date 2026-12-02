@@ -136,3 +136,9 @@ body{background:#f1f6f2}
 .fz-morewrap[hidden]{display:none}
 .fz-more{min-height:46px;padding:0 28px;border-radius:999px;border:1.5px solid #e6c97a;background:#fff;color:#1f4d3d;font:inherit;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 3px 12px rgba(31,77,61,.07);font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif}
 .fz-more:focus-visible{outline:3px solid #6e5a22;outline-offset:2px}
+
+@font-face{font-family:"FzAmiri";font-weight:700;src:url(fonts/Amiri-Bold.woff2) format("woff2");font-display:swap}
+.fz-phrase{position:relative;font-weight:700;font-size:24px}
+.fz-phrase .mag{position:absolute;bottom:8px;left:10px;width:10px;height:10px;display:block}
+.fz-aff .mag{width:9px;height:9px;vertical-align:-1px;margin-inline-start:4px;display:inline-block}
+@media(max-width:350px){.fz-phrase{font-size:22px}}
