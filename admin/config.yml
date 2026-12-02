@@ -96,6 +96,12 @@ collections:
             summary: "عنوان فرعي: {{fields.text}}"
             fields:
               - { name: text, label: النص, widget: string }
+          - name: verse
+            label: آية (بخط كبير داخل إطار)
+            widget: object
+            summary: "آية: {{fields.text}}"
+            fields:
+              - { name: text, label: نص الآية, widget: text }
           - name: paragraph
             label: فقرة
             widget: object
@@ -118,7 +124,7 @@ collections:
             widget: object
             summary: "مصدر: {{fields.text}}"
             fields:
-              - { name: text, label: الكلام قبل الرابط, widget: string, hint: "مثال: تم نقل هذه المعلومات من" }
+              - { name: text, label: الكلام قبل الرابط, widget: string, required: false, hint: "مثال: تم نقل هذه المعلومات من" }
               - { name: link_text, label: كلمة الرابط, widget: string, required: false }
               - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string, required: false }
   - name: settings
