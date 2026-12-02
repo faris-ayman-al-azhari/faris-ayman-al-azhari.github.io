@@ -154,3 +154,23 @@ body{background:#f1f6f2}
 
 .fz-toast{position:fixed;background:#17332a;color:#f5eeda;padding:6px 12px;border-radius:10px;font-size:13px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .fz-toast.on{opacity:1}
+
+/* "ثبّت الموقع" visitor banner + steps sheet */
+.fz-pwa-sheet{position:fixed;inset-inline:12px;bottom:14px;z-index:9999;background:#f4efe4;border:2px solid #e6c97a;border-radius:22px;box-shadow:0 10px 30px rgba(15,26,21,.35);padding:16px 18px 14px;font-family:"FzAmiri","Amiri",serif;color:#17332a;direction:rtl;text-align:right;animation:fzPwaIn .4s ease}
+@keyframes fzPwaIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.fz-pwa-sheet .fz-pwa-close{position:absolute;top:8px;left:10px;background:none;border:none;color:#6b7d73;font-size:18px;cursor:pointer;font-family:system-ui;line-height:1;padding:4px}
+.fz-pwa-sheet h4{margin:0 0 6px;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:17px;color:#17332a}
+.fz-pwa-sheet p{margin:0 0 12px;font-size:16px;line-height:1.9}
+.fz-pwa-sheet .fz-pwa-note{color:#6e5a22;font-size:14.5px}
+.fz-pwa-actions{display:flex;gap:10px;align-items:center}
+.fz-pwa-btn{flex:1;background:#1f4d3d;color:#e6c97a;border:2px solid #e6c97a;border-radius:999px;padding:10px 14px;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.fz-pwa-later{background:none;border:none;color:#6e5a22;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.fz-pwa-steps-bg{position:fixed;inset:0;z-index:10000;background:rgba(15,26,21,.55);display:flex;align-items:flex-end;justify-content:center}
+.fz-pwa-steps{background:#f4efe4;border:2px solid #e6c97a;border-bottom:none;border-radius:22px 22px 0 0;max-width:520px;width:100%;padding:20px 20px 26px;direction:rtl;text-align:right;font-family:"FzAmiri","Amiri",serif;color:#17332a}
+.fz-pwa-steps h4{margin:0 0 12px;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:17px}
+.fz-pwa-steps ol{margin:0 0 16px;padding:0;list-style:none}
+.fz-pwa-steps li{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:16px;line-height:1.8}
+.fz-pwa-steps li .fz-pwa-ic{flex:0 0 34px;height:34px;border-radius:10px;background:#1f4d3d;display:flex;align-items:center;justify-content:center}
+.fz-pwa-steps li .fz-pwa-ic svg{width:20px;height:20px;stroke:#e6c97a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fz-pwa-steps .fz-pwa-done{width:100%;background:#1f4d3d;color:#e6c97a;border:2px solid #e6c97a;border-radius:999px;padding:10px 14px;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:15px;cursor:pointer}
+@media (min-width:700px){.fz-pwa-sheet{inset-inline:auto;left:18px;bottom:18px;max-width:380px}}
