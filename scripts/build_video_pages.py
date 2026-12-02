@@ -10,6 +10,20 @@ SUFFIX = "فارس أيمن الأزهري"
 STATIC_PAGES = []  # hand-made pages that must stay in the sitemap (college now comes from data/pages/)
 
 def esc(s): return html.escape(s, quote=True)
+LINK_RE = re.compile(r"\[([^\]\[]+)\]\((https?://[^\s)]+|/[^\s)]+)\)")
+def linkify(text):
+    text = text or ""
+    out = []; pos = 0
+    for mm in LINK_RE.finditer(text):
+        out.append(esc(text[pos:mm.start()]))
+        t, u = mm.group(1), mm.group(2)
+        if u.startswith("http"):
+            out.append(f'<a class="cl-link" href="{esc(u)}" target="_blank" rel="noopener">{esc(t)}</a>')
+        else:
+            out.append(f'<a class="cl-link" href="{esc(u)}">{esc(t)}</a>')
+        pos = mm.end()
+    out.append(esc(text[pos:]))
+    return "".join(out)
 def load(name, key):
     p = os.path.join(ROOT, "data", name)
     if not os.path.exists(p): return []
@@ -35,6 +49,7 @@ CSS = """.vp-wrap{background:#fff;border-radius:28px 28px 0 0;margin-top:6px;pad
 .vp-video,.vp-img{width:100%;border-radius:14px;background:#000;display:block}
 .vp-img{background:none;height:auto}
 .vp-text{font-size:18px;line-height:2;color:#2b4a3e;margin:18px 0;white-space:pre-line}
+.cl-link{color:#8a6d1f;font-weight:700;text-decoration:underline;text-decoration-color:rgba(230,201,122,.9);text-underline-offset:5px}
 .vp-date{color:#5d7a6d;font-size:15px;margin:0 0 8px}
 .vp-nav{display:flex;justify-content:space-between;gap:10px;margin:22px 0 6px}
 .vp-nav a{flex:1;text-align:center;background:#1f4d3d;color:#f4efe4;text-decoration:none;border-radius:12px;padding:12px 8px;font-size:16px;font-weight:700}
@@ -117,7 +132,7 @@ def render_blocks(blocks):
             tx = (b.get("text") or "").strip()
             if not tx: continue
             tag, cls = {"heading": ("h3", "cl-h"), "subheading": ("h4", "cl-sh"), "paragraph": ("p", "cl-p")}[t]
-            out += f'    <{tag} class="{cls}">{esc(tx)}</{tag}>\n'
+            out += f'    <{tag} class="{cls}">{linkify(tx) if t == "paragraph" else esc(tx)}</{tag}>\n'
         elif t == "verse":
             tx = (b.get("text") or "").strip()
             if not tx: continue
@@ -188,6 +203,35 @@ def build_pages(urls):
         if h != h0: open(ip, "w", encoding="utf-8").write(h); print("updated homepage links")
     return True
 
+def write_home_manifest():
+    """data/pages/*.json -> data/home-pages.json: pages that appear on the homepage."""
+    d = os.path.join(ROOT, "data", "pages")
+    out = []
+    if os.path.isdir(d):
+        for fn in sorted(os.listdir(d)):
+            if not fn.endswith(".json"): continue
+            try: pg = json.load(open(os.path.join(d, fn), encoding="utf-8"))
+            except Exception: continue
+            place = (pg.get("home_place") or "none").strip()
+            if place not in ("videos", "photos", "posts", "own"): continue
+            slug = re.sub(r"[^a-z0-9-]+", "-", fn[:-5].lower()).strip("-")
+            if not slug or slug in RESERVED: continue
+            item = {"slug": slug, "title": (pg.get("title") or "صفحة").strip(), "place": place}
+            if place == "own":
+                blocks = []
+                for b in pg.get("blocks") or []:
+                    t = (b.get("type") or "").strip()
+                    if t in ("heading", "subheading", "paragraph") and (b.get("text") or "").strip():
+                        blocks.append({"type": t, "text": b["text"].strip()})
+                    elif t == "link" and (b.get("text") or "").strip() and (b.get("url") or "").strip():
+                        blocks.append({"type": "link", "text": b["text"].strip(), "url": b["url"].strip()})
+                item["blocks"] = blocks[:20]
+            out.append(item)
+    mp = os.path.join(ROOT, "data", "home-pages.json")
+    txt = json.dumps({"home_pages": out}, ensure_ascii=False, indent=2)
+    old = open(mp, encoding="utf-8").read() if os.path.exists(mp) else None
+    if old != txt: open(mp, "w", encoding="utf-8").write(txt); print("wrote", mp)
+
 def write_dir(dirname, files):
     d = os.path.join(ROOT, dirname); os.makedirs(d, exist_ok=True)
     for name, out in files.items():
@@ -227,7 +271,7 @@ def main():
         if ud: ld["uploadDate"] = ud
         b = f'    <h2 class="vp-title">{esc(title)}</h2>\n'
         b += f'    <video class="vp-video" controls playsinline preload="metadata" poster="{purl}" src="{vurl}"></video>\n'
-        if desc: b += f'    <p class="vp-text">{esc(desc)}</p>\n'
+        if desc: b += f'    <p class="vp-text">{linkify(desc)}</p>\n'
         prev = vids[i-1] if i > 0 else None
         nxt = vids[i+1] if i+1 < len(vids) else None
         if prev or nxt:
@@ -265,7 +309,7 @@ def main():
         if date: ld["datePublished"] = date
         b = f'    <h2 class="vp-title">{esc(title)}</h2>\n'
         if date: b += f'    <p class="vp-date">{esc(date)}</p>\n'
-        b += f'    <p class="vp-text">{esc(body)}</p>\n'
+        b += f'    <p class="vp-text">{linkify(body)}</p>\n'
         b += '    <a class="vp-back" href="/">→ رجوع للصفحة الرئيسية</a>'
         files[f"{slug}.html"] = page(title, md, url, f"{SITE}/img/og-sq.jpg", "article", ld, b)
         urls.append(url)
@@ -289,7 +333,7 @@ def main():
         if has_words: ld["caption"] = cap
         b = f'    <h2 class="vp-title">{esc(title)}</h2>\n'
         b += f'    <img class="vp-img" src="{iurl}" alt="{esc(alt)}">\n'
-        if has_words: b += f'    <p class="vp-text">{esc(cap)}</p>\n'
+        if has_words: b += f'    <p class="vp-text">{linkify(cap)}</p>\n'
         fname = os.path.basename(img)
         b += f'    <a class="vp-dlbtn" href="/{img}" download="{esc(fname)}">تنزيل الصورة</a>\n'
         pv = phs[k-1] if k > 0 else None
@@ -305,6 +349,7 @@ def main():
     write_dir("photos", files)
 
     build_pages(urls)
+    write_home_manifest()
 
     sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
