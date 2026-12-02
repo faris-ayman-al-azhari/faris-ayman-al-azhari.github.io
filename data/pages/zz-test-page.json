@@ -1,0 +1,15 @@
+{
+  "title": "TEST صفحة تجربة",
+  "slug": "zz-test-page",
+  "description": "",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "TEST عنوان"
+    },
+    {
+      "type": "paragraph",
+      "text": "TEST فقرة تجربة، هتتمسح بعد الاختبار."
+    }
+  ]
+}
