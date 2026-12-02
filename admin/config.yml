@@ -296,6 +296,19 @@ collections:
                   - { label: الفيديوهات, value: videos }
                   - { label: الصور, value: photos }
                   - { label: المقالات والمنشورات, value: posts }
+          - name: banner
+            label: رسالة «ثبّت الموقع على الموبايل» للزوار
+            widget: object
+            collapsed: true
+            required: false
+            summary: "رسالة تثبيت الموقع على الموبايل"
+            hint: "رسالة صغيرة تظهر للزائر تحت وتقترح يضيف الموقع على شاشة موبايله. لو قفلها ترجع تظهر له بعد يوم. مش بتظهر لحد ثبّت الموقع عنده."
+            fields:
+              - { name: show, label: "الرسالة ظاهرة للزوار", widget: boolean, default: true, required: false }
+              - { name: title, label: العنوان, widget: string, default: "عجبك المحتوى؟", required: false }
+              - { name: body, label: نص الرسالة, widget: text, required: false }
+              - { name: button, label: "كلمة الزرار", widget: string, default: "ثبّت الموقع", required: false }
+              - { name: later, label: "كلمة التأجيل", widget: string, default: "مش دلوقتي", required: false }
           - name: order
             label: ترتيب الأقسام
             widget: select
