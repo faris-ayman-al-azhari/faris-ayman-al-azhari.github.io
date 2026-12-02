@@ -26,6 +26,7 @@ collections:
               - { name: title, label: العنوان, widget: string, hint: الاسم اللي يظهر للزائر على الفيديو }
               - { name: file, label: ملف الفيديو mp4, widget: file, required: false, hint: اختار ملف الفيديو من جهازك، وبعدها اضغط حفظ }
               - { name: poster, label: صورة الغلاف, widget: image, required: false, hint: الصورة اللي تظهر على كارت الفيديو قبل التشغيل }
+              - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. بتظهر في صفحة الفيديو الخاصة وبتخلي جوجل يلاقيها. سيبها فاضية والصفحة هتفضل عنوان وفيديو بس." }
   - name: photos
     label: الصور
     files:
