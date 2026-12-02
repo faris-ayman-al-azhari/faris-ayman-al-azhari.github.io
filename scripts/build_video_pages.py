@@ -92,6 +92,8 @@ PAGE_CSS = """
 @font-face{font-family:"FzAmiriQuran";src:url(/fonts/AmiriQuran-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 .cl-h{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-size:20px;color:#17332a;margin:26px 0 8px;padding-inline-start:12px;border-inline-start:4px solid #e6c97a}
 .cl-p{font-size:18px;line-height:2;color:#2b4a3e;margin:10px 0;white-space:pre-line}
+.cl-linkp{margin:14px 0}
+.cl-link{color:#8a6d1f;font-weight:700;text-decoration:underline;text-decoration-color:rgba(230,201,122,.9);text-underline-offset:5px}
 .cl-src{font-size:14px;line-height:1.9;color:#6b7f76;margin:22px 0 4px}
 .cl-src a{color:inherit;text-decoration:underline}
 .cl-sh{font-family:"FzKufi","Noto Kufi Arabic",system-ui,sans-serif;font-size:17px;color:#8a6d1f;margin:16px 0 0}
@@ -125,6 +127,12 @@ def render_blocks(blocks):
             if not items: continue
             tag = "ol" if b.get("ordered", True) else "ul"
             out += f'    <{tag} class="cl-list">\n' + "".join(f"      <li>{esc(i)}</li>\n" for i in items) + f"    </{tag}>\n"
+        elif t == "link":
+            tx = (b.get("text") or "").strip(); u = (b.get("url") or "").strip()
+            if tx and re.match(r"https?://", u):
+                out += f'    <p class="cl-p cl-linkp"><a class="cl-link" href="{esc(u)}" target="_blank" rel="noopener">{esc(tx)}</a></p>\n'
+            elif tx and u.startswith("/"):
+                out += f'    <p class="cl-p cl-linkp"><a class="cl-link" href="{esc(u)}">{esc(tx)}</a></p>\n'
         elif t == "note":
             tx = (b.get("text") or "").strip(); lt = (b.get("link_text") or "").strip(); u = (b.get("url") or "").strip()
             link = f' <a href="{esc(u)}" target="_blank" rel="noopener">{esc(lt)}</a>' if (lt and re.match(r"https?://", u)) else ""
