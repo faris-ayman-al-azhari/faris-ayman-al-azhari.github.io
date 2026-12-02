@@ -1,3 +1,20 @@
 {
-  "home_pages": []
+  "home_pages": [
+    {
+      "slug": "test-page",
+      "title": "صفحة تجريبية TEST",
+      "place": "own",
+      "blocks": [
+        {
+          "type": "link",
+          "text": "رابط تجريبي",
+          "url": "https://example.com"
+        },
+        {
+          "type": "paragraph",
+          "text": "دي فقرة تجريبية فيها [كلمة تجريبية](https://example.com) للتجربة"
+        }
+      ]
+    }
+  ]
 }
