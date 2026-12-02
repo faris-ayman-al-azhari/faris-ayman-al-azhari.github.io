@@ -27,7 +27,7 @@ collections:
               - { name: title, label: العنوان داخل الفيديو, widget: string, hint: "العنوان الكامل مع الهاشتاج - يظهر في صفحة الفيديو وفي جوجل" }
               - { name: file, label: ملف الفيديو mp4, widget: file, required: false, hint: اختار ملف الفيديو من جهازك، وبعدها اضغط حفظ }
               - { name: poster, label: صورة الغلاف, widget: image, required: false, hint: الصورة اللي تظهر على كارت الفيديو قبل التشغيل }
-              - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. بتظهر في صفحة الفيديو الخاصة وبتخلي جوجل يلاقيها. كلمة تتداس وتفتح صفحة: [الكلمة](الرابط)" }
+              - { name: description, label: الكلام اللي تحت الفيديو في صفحته (اختياري), widget: text, required: false, hint: "٣-٤ سطور بقلمك عن موضوع الفيديو. كلمة تتداس وتفتح لينك تكتبها كده: `[الكلمة](الرابط)`. الأقواس العادية ( ) أو [ ] لوحدهم بيظهروا نص عادي." }
   - name: photos
     label: الصور
     files:
@@ -44,7 +44,7 @@ collections:
             summary: "{{fields.caption}}"
             fields:
               - { name: image, label: الصورة, widget: image, media_folder: /photos, public_folder: /photos, hint: اختار الصورة من جهازك، ولتغييرها اختار صورة تانية }
-              - { name: caption, label: وصف الصورة, widget: text, required: false, hint: "يظهر تحت الصورة عند فتحها. كلمة تتداس وتفتح صفحة: [الكلمة](الرابط) - مثال: [اقرأ التفسير](/hud-88.html)" }
+              - { name: caption, label: وصف الصورة, widget: text, required: false, hint: "يظهر تحت الصورة عند فتحها. كلمة تتداس وتفتح لينك تكتبها كده: `[الكلمة](الرابط)` - مثال: `[اقرأ التفسير](/hud-88.html)`. الأقواس العادية ( ) أو [ ] لوحدهم نص عادي." }
   - name: posts
     label: مقالات ومنشورات
     files:
@@ -62,7 +62,7 @@ collections:
             fields:
               - { name: title, label: العنوان, widget: string, required: false, hint: اختياري - سيبه فاضي لو المنشور من غير عنوان }
               - { name: date, label: التاريخ, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, default: "{{now}}" }
-              - { name: body, label: النص, widget: text, hint: "عايز كلمة تتداس وتفتح صفحة أو لينك؟ اكتبها كده: [الكلمة](الرابط) - مثال: [اقرأ التفسير](/hud-88.html) أو [المصدر](https://example.com)" }
+              - { name: body, label: النص, widget: text, hint: "عايز كلمة تتداس وتفتح لينك؟ اكتبها كده: `[الكلمة](الرابط)` - مثال: `[اقرأ التفسير](/hud-88.html)` أو `[المصدر](https://example.com)`. الأقواس العادية ( ) أو [ ] لوحدهم بيظهروا نص عادي." }
   - name: pages
     label: صفحات
     label_singular: صفحة
