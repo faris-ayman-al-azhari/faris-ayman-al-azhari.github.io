@@ -25,38 +25,6 @@
       "show": true
     },
     {
-      "label": "يوتيوب",
-      "url": "https://youtube.com/@faris_ayman",
-      "place": "bottom",
-      "style": "icon",
-      "icon": "youtube",
-      "show": true
-    },
-    {
-      "label": "إكس",
-      "url": "",
-      "place": "bottom",
-      "style": "icon",
-      "icon": "x",
-      "show": true
-    },
-    {
-      "label": "تيليجرام",
-      "url": "",
-      "place": "bottom",
-      "style": "icon",
-      "icon": "telegram",
-      "show": true
-    },
-    {
-      "label": "واتساب",
-      "url": "",
-      "place": "bottom",
-      "style": "icon",
-      "icon": "whatsapp",
-      "show": true
-    },
-    {
       "label": "فيسبوك",
       "url": "https://www.facebook.com/share/19qELrPVsx/",
       "place": "bottom",
@@ -73,11 +41,43 @@
       "show": true
     },
     {
+      "label": "إكس",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "x",
+      "show": true
+    },
+    {
       "label": "انستجرام",
       "url": "",
       "place": "bottom",
       "style": "icon",
       "icon": "instagram",
+      "show": true
+    },
+    {
+      "label": "واتساب",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "whatsapp",
+      "show": true
+    },
+    {
+      "label": "تيليجرام",
+      "url": "",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "telegram",
+      "show": true
+    },
+    {
+      "label": "يوتيوب",
+      "url": "https://youtube.com/@faris_ayman",
+      "place": "bottom",
+      "style": "icon",
+      "icon": "youtube",
       "show": true
     },
     {
