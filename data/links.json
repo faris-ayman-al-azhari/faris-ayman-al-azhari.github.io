@@ -1,15 +1,6 @@
 {
   "links": [
     {
-      "label": "رابط تجريبي",
-      "url": "https://example.com",
-      "place": "bottom",
-      "style": "word",
-      "icon": "logo",
-      "image": "",
-      "show": true
-    },
-    {
       "label": "فيسبوك",
       "url": "https://www.facebook.com/share/19qELrPVsx/",
       "place": "top",
