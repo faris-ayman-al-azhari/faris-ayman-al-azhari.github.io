@@ -41,6 +41,34 @@
     } finally { bypass = false; }
   }
 
+  // Transparency: if the picked photo has see-through pixels, keep them (PNG output, no fill).
+  // A background is never added to a see-through photo; solid photos keep the white-fill JPEG path.
+  function hasAlpha(src) {
+    var k = Math.min(1, 64 / Math.max(src.width, src.height));
+    var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+    var x = c.getContext('2d'); x.drawImage(src, 0, 0, c.width, c.height);
+    var d = x.getImageData(0, 0, c.width, c.height).data;
+    for (var i = 3; i < d.length; i += 4) { if (d[i] < 250) return true; }
+    return false;
+  }
+  function exportFile(canvas, file, alpha, prefix, done) {
+    if (alpha) {
+      canvas.toBlob(function (bl) {
+        if (!bl) { done(null); return; }
+        var nm = (file.name || '').replace(/\.[^.]*$/, ''); if (!/^[\w-]+$/.test(nm)) nm = prefix + '-' + Date.now().toString(36);
+        done(new File([bl], nm + '.png', { type: 'image/png' }));
+      }, 'image/png');
+    } else {
+      var o = document.createElement('canvas'); o.width = canvas.width; o.height = canvas.height;
+      var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, o.width, o.height);
+      c.drawImage(canvas, 0, 0);
+      o.toBlob(function (bl) {
+        if (!bl) { done(null); return; }
+        var nm = (file.name || '').replace(/\.[^.]*$/, ''); if (!/^[\w-]+$/.test(nm)) nm = prefix + '-' + Date.now().toString(36);
+        done(new File([bl], nm + '.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', Q);
+    }
+  }
   function run(file, circle) {
     return file.arrayBuffer().then(function (buf) {          // read now, so a later read cannot fail
       // Fresh File from the buffer: Android gallery files can go unreadable after the first read,
@@ -65,11 +93,11 @@
       root.setAttribute('dir', 'rtl');
       root.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#f4f1ea;color:#1b2b24;overflow:auto;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px';
       root.innerHTML =
-        '<style>.pa-b{font:inherit;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid #d9c27a;background:#fff;color:#1f4d3d;cursor:pointer}.pa-b.m{background:#1f4d3d;color:#fff;border-color:#1f4d3d}.pa-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#pa-zoom{flex:1;accent-color:#1f4d3d;min-width:140px}#pa-hole{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.55);border:2px solid #fff;pointer-events:none}</style>' +
+        '<style>.pa-b{font:inherit;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid #d9c27a;background:#fff;color:#1f4d3d;cursor:pointer}.pa-b.m{background:#1f4d3d;color:#fff;border-color:#1f4d3d}.pa-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#pa-zoom{flex:1;accent-color:#1f4d3d;min-width:140px}</style>' +
         '<div style="max-width:560px;margin:0 auto;text-align:center"><div style="font-weight:800;font-size:18px;margin:4px 0 6px">اضبط صورتك في الدائرة</div>' +
         '<div style="font-size:14px;line-height:1.7;color:#4b5a53">اسحب الصورة وقرّبها عشان تختار الجزء اللي هيظهر جنب منشوراتك.</div>' +
-        '<div id="pa-stage" style="position:relative;touch-action:none;margin:12px auto;background:#222;border-radius:10px;overflow:hidden;user-select:none;width:' + V + 'px">' +
-        '<canvas id="pa-cv" style="display:block;width:' + V + 'px;height:' + V + 'px"></canvas><div id="pa-hole"></div></div>' +
+        '<div id="pa-stage" style="position:relative;touch-action:none;margin:12px auto;background:#f4f1ea;border:1px solid #e3d9c4;border-radius:10px;overflow:hidden;user-select:none;width:' + V + 'px">' +
+        '<canvas id="pa-cv" style="display:block;width:' + V + 'px;height:' + V + 'px"></canvas></div>' +
         '<div class="pa-r" style="align-items:center"><span style="font-size:14px;font-weight:700">التقريب</span><input type="range" id="pa-zoom" min="1" max="4" step="0.01" value="1"></div>' +
         '<div id="pa-info" style="font-size:13px;color:#4b5a53;min-height:20px"></div>' +
         '<div class="pa-r" style="justify-content:center"><button class="pa-b m" id="pa-ok">تطبيق وإضافة الصورة</button><button class="pa-b" id="pa-as">استخدم الأصلية كما هي</button><button class="pa-b" id="pa-cancel">إلغاء</button></div></div>';
@@ -78,14 +106,21 @@
       var cv = $('pa-cv'), info = $('pa-info'), zoom = $('pa-zoom');
       cv.width = R; cv.height = R;
       var ctx = cv.getContext('2d');
+      var alpha = hasAlpha(src);
       function draw() {
         var dw = iw * s0 * z, dh = ih * s0 * z;
         var mx = Math.max(0, (dw - V) / 2), my = Math.max(0, (dh - V) / 2);
         ox = Math.min(mx, Math.max(-mx, ox)); oy = Math.min(my, Math.max(-my, oy));
         ctx.setTransform(R / V, 0, 0, R / V, 0, 0);
-        ctx.fillStyle = '#222'; ctx.fillRect(0, 0, V, V);
+        ctx.fillStyle = '#f4f1ea'; ctx.fillRect(0, 0, V, V);          // outside the circle: page background
+        ctx.save();
+        ctx.beginPath(); ctx.arc(V / 2, V / 2, V / 2 - 2, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, V, V);              // inside the circle: like the site
         ctx.drawImage(src, (V - dw) / 2 + ox, (V - dh) / 2 + oy, dw, dh);
-        info.textContent = 'حجم الناتج: ' + R + ' × ' + R + ' بكسل — يظهر منه دائريًا في الموقع';
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(V / 2, V / 2, V / 2 - 2, 0, Math.PI * 2);
+        ctx.lineWidth = 4; ctx.strokeStyle = '#e6c97a'; ctx.stroke();  // the site's gold ring
+        info.textContent = 'حجم الناتج: ' + R + ' × ' + R + ' بكسل' + (alpha ? ' — الصورة شفافة وستبقى بلا خلفية' : ' — يظهر منه دائريًا في الموقع');
       }
       var drag = null;
       cv.style.touchAction = 'none';
@@ -106,11 +141,15 @@
       $('pa-cancel').onclick = function () { close('abort'); };
       $('pa-ok').onclick = function () {
         if (!changed) { close(null); return; }
-        cv.toBlob(function (bl) {
-          if (!bl) { info.textContent = 'تعذّر تجهيز الصورة، استخدم الأصلية.'; return; }
-          var nm = (file.name || '').replace(/\.[^.]*$/, ''); if (!/^[\w-]+$/.test(nm)) nm = 'avatar-' + Date.now().toString(36);
-          close(new File([bl], nm + '.jpg', { type: 'image/jpeg' }));
-        }, 'image/jpeg', Q);
+        var o = document.createElement('canvas'); o.width = R; o.height = R;
+        var c = o.getContext('2d');
+        var dw = iw * s0 * z, dh = ih * s0 * z;
+        c.setTransform(R / V, 0, 0, R / V, 0, 0);
+        c.drawImage(src, (V - dw) / 2 + ox, (V - dh) / 2 + oy, dw, dh);
+        exportFile(o, file, alpha, 'avatar', function (out) {
+          if (!out) { info.textContent = 'تعذّر تجهيز الصورة، استخدم الأصلية.'; return; }
+          close(out);
+        });
       };
       draw();
     });
@@ -126,7 +165,7 @@
         '<style>.pa-b{font:inherit;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:1px solid #d9c27a;background:#fff;color:#1f4d3d;cursor:pointer}.pa-b.m{background:#1f4d3d;color:#fff;border-color:#1f4d3d}.pa-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#pa-box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}.pa-h{position:absolute;width:30px;height:30px;background:#fff;border:3px solid #1f4d3d;border-radius:50%}</style>' +
         '<div style="max-width:560px;margin:0 auto"><div style="font-weight:800;font-size:18px;margin:4px 0 6px">ضبط الصورة قبل الإضافة</div>' +
         '<div style="font-size:14px;line-height:1.7;color:#4b5a53">لفّها لو عايزها طولي، وحرّك الإطار للقص. أو استخدمها زي ما هي.</div>' +
-        '<div id="pa-stage" style="position:relative;touch-action:none;margin:10px auto;background:#222;border-radius:10px;overflow:hidden;user-select:none"><canvas id="pa-cv" style="display:block;width:100%;height:auto"></canvas><div id="pa-box"></div></div>' +
+        '<div id="pa-stage" style="position:relative;touch-action:none;margin:10px auto;background:#fff;border:1px solid #e3d9c4;border-radius:10px;overflow:hidden;user-select:none"><canvas id="pa-cv" style="display:block;width:100%;height:auto"></canvas><div id="pa-box"></div></div>' +
         '<div class="pa-r"><button class="pa-b" id="pa-rl">↺ لف يسار</button><button class="pa-b" id="pa-rr">↻ لف يمين</button></div>' +
         '<div class="pa-r" id="pa-ratios"><button class="pa-b" data-r="0">حر</button><button class="pa-b" data-r="1">1:1</button><button class="pa-b" data-r="0.8">4:5 طولي</button><button class="pa-b" data-r="0.75">3:4 طولي</button><button class="pa-b" data-r="1.3333">4:3 عرضي</button><button class="pa-b" data-r="reset">الصورة كاملة</button></div>' +
         '<div id="pa-info" style="font-size:13px;color:#4b5a53;min-height:20px"></div>' +
@@ -193,14 +232,14 @@
       $('pa-cancel').onclick = function () { close('abort'); };
       $('pa-ok').onclick = function () {
         if (!changed) { close(null); return; }
+        var alpha = hasAlpha(base);
         var o = document.createElement('canvas'); o.width = Math.round(crop.w); o.height = Math.round(crop.h);
-        var c = o.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, o.width, o.height);
+        var c = o.getContext('2d');
         c.drawImage(base, Math.round(crop.x), Math.round(crop.y), o.width, o.height, 0, 0, o.width, o.height);
-        o.toBlob(function (bl) {
-          if (!bl) { info.textContent = 'تعذّر تجهيز الصورة، استخدم الأصلية.'; return; }
-          var nm = (file.name || '').replace(/\.[^.]*$/, ''); if (!/^[\w-]+$/.test(nm)) nm = 'photo-' + Date.now().toString(36);
-          close(new File([bl], nm + '.jpg', { type: 'image/jpeg' }));
-        }, 'image/jpeg', Q);
+        exportFile(o, file, alpha, 'photo', function (out) {
+          if (!out) { info.textContent = 'تعذّر تجهيز الصورة، استخدم الأصلية.'; return; }
+          close(out);
+        });
       };
       build();
     });
