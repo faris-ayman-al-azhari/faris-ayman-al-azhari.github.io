@@ -3,7 +3,24 @@
   "short_name": "فارس أيمن",
   "lang": "ar",
   "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f9f6",
+  "theme_color": "#1f4d3d",
   "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "/img/og-sq.jpg",
       "sizes": "600x600",
