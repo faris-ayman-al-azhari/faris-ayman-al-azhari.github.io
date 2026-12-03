@@ -5,10 +5,13 @@ on:
       - data/videos.json
       - data/posts.json
       - data/photos.json
+      - data/menu.json
+      - data/about.json
       - data/pages/**
       - photos/**
       - scripts/rename_photos.py
       - scripts/build_video_pages.py
+      - scripts/build_menu.py
       - scripts/prune_media.py
       - .github/workflows/video-pages.yml
   workflow_dispatch:
@@ -28,13 +31,15 @@ jobs:
         run: python3 scripts/rename_photos.py
       - name: Generate video pages + sitemap
         run: python3 scripts/build_video_pages.py
+      - name: Build menu items + about page text
+        run: python3 scripts/build_menu.py
       - name: Remove media files no entry uses any more
         run: python3 scripts/prune_media.py
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- videos/ posts/ photos/ video/ sitemap.xml index.html data/home-pages.json data/photos.json ':(glob)*.html'
+          git add -A -- videos/ posts/ photos/ video/ sitemap.xml index.html data/home-pages.json data/photos.json ':(glob)**/*.html'
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Auto: video pages + sitemap [skip ci]"
           git push
