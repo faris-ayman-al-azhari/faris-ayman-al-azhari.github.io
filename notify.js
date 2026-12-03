@@ -116,8 +116,9 @@
       window.OneSignalDeferred.push(function (OS) {
         return OS.init({ appId: appId, serviceWorkerPath: '/sw.js', serviceWorkerParam: { scope: '/' } });
       });
-      function psId(OS) {
-        try { var p = OS.User && OS.User.PushSubscription; return (p && p.id) ? p.id : null; } catch (e) { return null; }
+      /* الاشتراك الحقيقي = الجهاز خد توكن دفع فعلاً، مش مجرد id محلي */
+      function pushReady(OS) {
+        try { var p = OS.User && OS.User.PushSubscription; return !!(p && p.token); } catch (e) { return false; }
       }
 
       /* تنظيف بقايا التركيب القديم قبل الاشتراك:
@@ -133,7 +134,7 @@
                   var foreign = r.scope === location.origin + '/' && r.active && r.active.scriptURL.indexOf('/sw.js') === -1;
                   if (foreign) { jobs.push(r.unregister().catch(function () {})); return; }
                   jobs.push(r.pushManager.getSubscription().then(function (sub) {
-                    if (sub && !psId(OS)) return sub.unsubscribe().catch(function () {});
+                    if (sub && !pushReady(OS)) return sub.unsubscribe().catch(function () {});
                   }).catch(function () {}));
                 })(regs[i]);
               }
@@ -144,12 +145,12 @@
             try { OS.User.PushSubscription.optIn(); } catch (e) {}
             var tries = 0;
             (function poll() {
-              if (psId(OS)) {
+              if (pushReady(OS)) {
                 try { sessionStorage.removeItem('fz-notify-repair'); } catch (e) {}
                 resolve(true);
                 return;
               }
-              if (++tries > 6) {
+              if (++tries > 8) {
                 try {
                   if (!sessionStorage.getItem('fz-notify-repair')) {
                     sessionStorage.setItem('fz-notify-repair', '1');
