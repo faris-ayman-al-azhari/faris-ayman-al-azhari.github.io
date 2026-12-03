@@ -1,0 +1,28 @@
+{
+  "messages": [
+    {
+      "id": "push-1",
+      "status": "draft",
+      "title": "",
+      "message": "",
+      "url": "",
+      "sent_at": ""
+    },
+    {
+      "id": "push-2",
+      "status": "send",
+      "title": "تنبيه",
+      "message": "فارس أيمن الأزهري نزل فيديو جديد، تعالوا شوفوه",
+      "url": "https://faris-ayman-al-azhari.github.io/",
+      "sent_at": ""
+    },
+    {
+      "id": "push-3",
+      "status": "send",
+      "title": "",
+      "message": "",
+      "url": "",
+      "sent_at": ""
+    }
+  ]
+}
