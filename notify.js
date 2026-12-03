@@ -24,6 +24,8 @@
     document.body.appendChild(box);
     setTimeout(function () { if (box.parentNode) box.remove(); }, 4200);
   }
+
+
   window.fzNotifySubscribe = function () { if (subscribe) { subscribe(); return true; } showNote(); return false; };
 
   fetch(P + '/data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (st) {
@@ -42,7 +44,13 @@
         return OS.init({ appId: appId, serviceWorkerPath: '/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } });
       });
       subscribe = function () {
-        window.OneSignalDeferred.push(function (OS) { return OS.Notifications.requestPermission(); });
+        return new Promise(function (resolve) {
+          window.OneSignalDeferred.push(function (OS) {
+            try {
+              OS.Notifications.requestPermission().then(function (ok) { resolve(!!ok); }).catch(function () { resolve(false); });
+            } catch (e) { resolve(false); }
+          });
+        });
       };
     }
 
@@ -61,11 +69,13 @@
     }, 2200);
 
     function show() {
+      var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
+      back.id = 'fzNotifyBack';
       var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
       sheet.id = 'fzNotify';
       var x = el('button', 'fz-pwa-close', '✕'); x.type = 'button';
       x.setAttribute('aria-label', EN ? 'Close' : 'إغلاق');
-      function hide() { sheet.remove(); localStorage.setItem(HIDE_KEY, String(Date.now() + 3 * 24 * 3600 * 1000)); }
+      function hide() { back.remove(); sheet.remove(); localStorage.setItem(HIDE_KEY, String(Date.now() + 24 * 3600 * 1000)); }
       x.addEventListener('click', hide);
       sheet.appendChild(x);
       sheet.appendChild(el('h4', '', t(b, 'title', EN ? 'Want to hear about new posts?' : 'عايز يوصلك الجديد؟')));
@@ -78,11 +88,13 @@
         if (!subscribe) return;
         subscribe();
         localStorage.setItem(DONE_KEY, '1');
+        back.remove();
         sheet.remove();
       });
       act.appendChild(btn); act.appendChild(later);
       sheet.appendChild(act);
-      document.body.appendChild(sheet);
+      back.appendChild(sheet);
+      document.body.appendChild(back);
       window.__fzNotifyShown = true;
     }
   }).catch(function () {});
