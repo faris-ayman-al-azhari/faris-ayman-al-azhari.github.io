@@ -348,3 +348,60 @@ collections:
             widget: string
             required: false
             hint: "مفيش حاجة محتاجة تتكتب هنا — كل الأرقام (إجمالي الزيارات، زيارات النهارده، الزوار، وأكثر الصفحات زيارة) موجودة في لوحة GoatCounter. [اضغط هنا لفتح لوحة الزيارات](https://farisayman.goatcounter.com) وسجّل دخولك بنفس الإيميل اللي سجّلت بيه."
+
+      - name: menu
+        label: بنود القائمة (⋯)
+        file: data/menu.json
+        format: json
+        fields:
+          - name: items
+            label: بنود القائمة (بالترتيب من فوق لتحت)
+            label_singular: بند
+            widget: list
+            required: false
+            summary: "{{fields.label_ar}} {{fields.label_en}}"
+            hint: "كل بند في القائمة اللي بتفتح من الزرار ⋯ في أعلى الصفحة. غيّر الترتيب بالأسهم اللي جنب كل بند، وامسح البند بسلة المهملات، وضيف بند جديد بـ «إضافة بند». أي تعديل هنا بيظهر في الصفحة العربية والإنجليزية بعد الحفظ بدقيقتين تقريبًا."
+            fields:
+              - { name: show, label: ظاهر في القائمة, widget: boolean, default: true, required: false, hint: "شيل العلامة عشان تخفي البند من غير ما تمسحه." }
+              - name: type
+                label: نوع البند
+                widget: select
+                default: page
+                options:
+                  - { label: "رابط لصفحة في الموقع", value: page }
+                  - { label: "رابط لموقع خارجي (فيسبوك، يوتيوب، تيليجرام...)", value: external }
+                  - { label: "اشتراك التنبيه", value: notify }
+                  - { label: "تثبيت الموقع", value: install }
+                  - { label: "مشاركة الموقع", value: share }
+                  - { label: "سطر السوشيال (أيقونات فيسبوك وتيك توك ويوتيوب)", value: social }
+                  - { label: "خط فاصل", value: sep }
+                  - { label: "تغيير اللغة", value: lang }
+                hint: "«اشتراك التنبيه» و«تثبيت الموقع» و«مشاركة الموقع» و«تغيير اللغة» بيعملوا الشغل بتاعهم لوحدهم — مش محتاجين رابط. السوشيال بياخد الأيقونات من «روابط إضافية» اللي في الصف العلوي."
+              - { name: label_ar, label: الاسم بالعربي, widget: string, required: false, hint: "الكلمة اللي تظهر في القائمة العربية. مثال: عن فارس" }
+              - { name: label_en, label: الاسم بالإنجليزي, widget: string, required: false, hint: "نفس الكلمة بالإنجليزي للصفحة الإنجليزية. مثال: About Fares" }
+              - { name: url, label: الرابط (لروابط الصفحات والمواقع), widget: string, required: false, hint: "لصفحة جوه موقعك اكتب المسار زي /about.html أو /hud-88.html — وللمواقع التانية الرابط كامل ويبدأ بـ https" }
+              - name: icon
+                label: الأيقونة
+                widget: select
+                default: link
+                required: false
+                options:
+                  - { label: "رابط", value: link }
+                  - { label: "شخص", value: person }
+                  - { label: "فيديو", value: video }
+                  - { label: "صورة", value: photo }
+                  - { label: "كتاب", value: book }
+                  - { label: "نجمة", value: star }
+                  - { label: "الرئيسية", value: home }
+                  - { label: "جرس", value: bell }
+                  - { label: "تحميل", value: download }
+                  - { label: "مشاركة", value: share }
+      - name: about
+        label: صفحة «عن فارس»
+        file: data/about.json
+        format: json
+        fields:
+          - { name: title_ar, label: العنوان بالعربي, widget: string, required: false, default: "عن فارس", hint: "العنوان الكبير اللي فوق الكلام في الصفحة العربية." }
+          - { name: title_en, label: العنوان بالإنجليزي, widget: string, required: false, default: "About Fares", hint: "نفس العنوان في الصفحة الإنجليزية." }
+          - { name: bio_ar, label: الكلام بالعربي, widget: text, required: false, hint: "النبذة اللي تظهر في صفحة «عن فارس» العربية. اكتبها بقلمك، وسيب سطر فاضي بين الفقرات لو كتبت أكتر من فقرة." }
+          - { name: bio_en, label: الكلام بالإنجليزي, widget: text, required: false, hint: "نفس النبذة بالإنجليزي للصفحة الإنجليزية." }
