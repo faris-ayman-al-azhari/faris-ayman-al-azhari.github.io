@@ -1,10 +1,10 @@
 {
   "sent": [
-    "push-2"
+    "push-2",
+    "1"
   ],
-  "last_attempt": "2026-12-03 16:02",
-  "last_result": "failed",
-  "last_error": "HTTP 200 errors :: [\"All included players are not subscribed\"]",
+  "last_attempt": "2026-12-03 16:08",
+  "last_result": "sent",
   "diag": {
     "app": {
       "players": 12,
