@@ -388,6 +388,7 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
   }
   setTimeout(function () {
     if (document.getElementById('fzPwa')) return;
+    if (document.getElementById('fzNotify') || window.__fzNotifyShown) return;
     var sheet = el('div', 'fz-pwa-sheet'); sheet.id = 'fzPwa';
     var x = el('button', 'fz-pwa-close', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'إغلاق');
     x.addEventListener('click', function () { hide(sheet); });
@@ -410,5 +411,5 @@ fetch('data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.
     act.appendChild(btn); act.appendChild(later);
     sheet.appendChild(act);
     document.body.appendChild(sheet);
-  }, 2500);
+  }, 3400);
 }).catch(function () {});

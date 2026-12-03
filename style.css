@@ -174,3 +174,39 @@ body{background:#f1f6f2}
 .fz-pwa-steps li .fz-pwa-ic svg{width:20px;height:20px;stroke:#e6c97a;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fz-pwa-steps .fz-pwa-done{width:100%;background:#1f4d3d;color:#e6c97a;border:2px solid #e6c97a;border-radius:999px;padding:10px 14px;font-family:"FzKufi","Noto Kufi Arabic",sans-serif;font-size:15px;cursor:pointer}
 @media (min-width:700px){.fz-pwa-sheet{inset-inline:auto;left:18px;bottom:18px;max-width:380px}}
+
+
+.vp-script{margin:16px 0 0;background:#f1f6f2;border:1px solid rgba(31,77,61,.12);border-radius:14px;padding:14px 16px;font-size:16px;line-height:1.85;color:#2b4a3e}
+.vp-script h3{margin:0 0 8px;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:#5d7a6d}
+.vp-script p{margin:0 0 10px}
+.vp-script p:last-child{margin:0}
+.vp-script .ar{font-size:19px;line-height:2;color:#17332a;text-align:right;padding:6px 0}
+.fz-wrap{position:relative}
+.fz-menuwrap{position:absolute;top:12px;left:12px;z-index:30}
+.fz-menu-btn{width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.10);border:1px solid rgba(230,201,122,.42);color:#f4efe4;cursor:pointer;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);transition:background .15s}
+.fz-menu-btn:hover{background:rgba(255,255,255,.20)}
+.fz-menu{position:absolute;top:44px;left:0;min-width:216px;background:#fff;color:#17332a;border:1px solid rgba(31,77,61,.10);border-radius:16px;box-shadow:0 12px 32px rgba(23,51,42,.22);padding:6px;display:none}
+.fz-menuwrap.open .fz-menu{display:block}
+.fz-mi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;color:#17332a;text-decoration:none;font:600 15px/1.25 "Noto Kufi Arabic",system-ui,sans-serif;background:none;border:0;text-align:start;cursor:pointer;box-sizing:border-box}
+.fz-mi:hover{background:#f1f6f2}
+.fz-mi svg{flex:0 0 auto;color:#1f4d3d}
+.fz-mi-sep{height:1px;background:rgba(31,77,61,.10);margin:5px 8px}
+.fz-mi-soc{cursor:default}
+.fz-mi-soc:hover{background:none}
+.fz-soc{display:flex;gap:6px;margin-inline-start:auto}
+.fz-soc a{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f1f6f2;color:#1f4d3d;text-decoration:none}
+.fz-soc a:hover{background:#e3eee7}
+
+html[lang="en"] .fz-id .fz-brand h1.pvn{font-size:26px}
+html[lang="en"] .fz-id .fz-brand h1.pvn .pvs{font-size:19px}
+html[lang="en"] .fz-id .pvl{font-size:15px}
+.fz-note{margin:0 12px 6px;font-size:12.5px;line-height:1.5;color:#5d7a6d}
+.fz-pwa-sheet.fz-notify-ltr{direction:ltr;text-align:left}
+.fz-pwa-sheet.fz-notify-ltr .fz-pwa-close{left:auto;right:10px}
+.ab-lead{font-size:19px;line-height:2.05;margin:6px 0 18px}
+
+/* رسالة صغيرة لما التنبيه مش متفعّل */
+.fz-note-toast{position:fixed;inset-inline:12px;bottom:16px;z-index:9999;max-width:520px;margin:0 auto;
+ background:#1f4d3d;color:#fff;border:1px solid rgba(230,201,122,.5);border-radius:14px;padding:12px 16px;
+ font:500 15px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center;
+ box-shadow:0 10px 30px rgba(0,0,0,.22)}
