@@ -1,12 +1,3 @@
 {
-  "messages": [
-    {
-      "id": "test-1",
-      "status": "draft",
-      "title": "",
-      "message": "",
-      "url": "",
-      "sent_at": ""
-    }
-  ]
+  "messages": []
 }
