@@ -6,6 +6,135 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
-    "export_error": "HTTPError: HTTP Error 405: Method Not Allowed"
+    "has_url": true,
+    "count": 12,
+    "columns": [
+      "id",
+      "identifier",
+      "session_count",
+      "language",
+      "timezone",
+      "game_version",
+      "device_os",
+      "device_type",
+      "device_model",
+      "ad_id",
+      "tags",
+      "last_active",
+      "playtime",
+      "amount_spent",
+      "created_at",
+      "invalid_identifier"
+    ],
+    "subs": [
+      {
+        "id": "09b7da0d-fa3e-4eea-bb71-104da3682b12",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "last_active": "2026-12-03 12:08:30",
+        "created_at": "2026-12-03 12:08:30"
+      },
+      {
+        "id": "dab2dcd3-a2a1-415e-81d3-690aa79c106c",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "last_active": "2026-12-03 14:01:23",
+        "created_at": "2026-12-03 14:01:23"
+      },
+      {
+        "id": "8aaaa569-babc-4409-a19c-2dd78505581a",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:42:24",
+        "created_at": "2026-12-03 13:42:24"
+      },
+      {
+        "id": "bdda2602-dec5-4eba-b1f5-f1d9c5009515",
+        "invalid_identifier": "t",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:41:24",
+        "created_at": "2026-12-03 13:41:24"
+      },
+      {
+        "id": "2a9b44eb-ece8-49c0-87bc-ab22e7bcccf5",
+        "invalid_identifier": "t",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:40:50",
+        "created_at": "2026-12-03 13:40:50"
+      },
+      {
+        "id": "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f",
+        "invalid_identifier": "t",
+        "device_type": "5",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "last_active": "2026-12-03 13:40:25",
+        "created_at": "2026-12-03 13:40:25"
+      },
+      {
+        "id": "ee3d42b6-b53a-4fd3-9c5b-09f4d7964d31",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:37:36",
+        "created_at": "2026-12-03 13:37:36"
+      },
+      {
+        "id": "4428c65e-a3c7-4003-befb-a9cdfb813268",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:41:31",
+        "created_at": "2026-12-03 13:41:31"
+      },
+      {
+        "id": "4fca7f24-836e-427d-bbe4-e904eace13ec",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:38:01",
+        "created_at": "2026-12-03 13:38:01"
+      },
+      {
+        "id": "c527838d-c659-4e00-a70b-b12d5d958b06",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:41:58",
+        "created_at": "2026-12-03 13:41:58"
+      },
+      {
+        "id": "d826b78f-60df-429f-a8cc-c1207c8686b4",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:42:47",
+        "created_at": "2026-12-03 13:42:47"
+      },
+      {
+        "id": "efad5811-9a34-4eff-9f69-09bfb4ba8ce2",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 13:43:51",
+        "created_at": "2026-12-03 13:43:51"
+      }
+    ]
   }
 }
