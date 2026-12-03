@@ -1,0 +1,15 @@
+{
+  "icon": "/img/icon-logo-192.png",
+  "video": {
+    "ar": "فارس أيمن الأزهري أضاف فيديو بعنوان «{title}»",
+    "en": "Faris Ayman Al-Azhari added a video titled \"{title}\""
+  },
+  "photo": {
+    "ar": "فارس أيمن الأزهري أضاف صورة بعنوان «{title}»",
+    "en": "Faris Ayman Al-Azhari added a photo titled \"{title}\""
+  },
+  "post": {
+    "ar": "فارس أيمن الأزهري أضاف مقالًا بعنوان «{title}»",
+    "en": "Faris Ayman Al-Azhari added an article titled \"{title}\""
+  }
+}
