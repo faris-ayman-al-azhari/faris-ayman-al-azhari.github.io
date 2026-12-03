@@ -107,22 +107,6 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
-    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
-        diag = {}
-        try:
-            req = urllib.request.Request("https://api.onesignal.com/notifications?app_id=" + app_id + "&limit=2",
-                                         headers={"Authorization": "Key " + api_key})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                msgs = json.loads(r.read().decode("utf-8", "replace"))
-            lst = msgs.get("notifications") if isinstance(msgs, dict) else msgs
-            diag["notifications"] = [{k: (m or {}).get(k) for k in ("id", "successful", "failed", "errored", "converted", "remaining", "queued_at", "send_after", "headings", "contents")} for m in (lst or [])]
-        except Exception as e:
-            diag["notif_error"] = type(e).__name__ + ": " + str(e)
-        sent_log["diag"] = diag
-        save("data/push-sent.json", sent_log)
-        print("DIAG", json.dumps(diag, ensure_ascii=False)[:2000])
-        return 0
-
     sent_any = False
     failed = 0
     last_error = ""
