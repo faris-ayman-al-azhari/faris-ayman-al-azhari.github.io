@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>فحص التنبيه</title>
+<style>
+  :root { --g:#1f4d3d; --gold:#e6c97a; --bg:#f5f9f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:18px; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:#17342a; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.lead { margin:0 0 16px; font-size:14px; color:#4b6b5e; }
+  .row { background:#fff; border:1px solid #dfe9e3; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .k { font-size:13px; color:#5c7a6d; margin-bottom:4px; }
+  .v { font-size:16px; font-weight:600; word-break:break-word; }
+  .ok { color:#1f7a4d; }
+  .bad { color:#b3261e; }
+  .warn { color:#8a6d00; }
+  .big { font-size:15px; line-height:1.7; }
+  button { width:100%; padding:14px; font-size:17px; font-weight:700; border:0; border-radius:12px; background:var(--g); color:#fff; margin-top:8px; }
+  button:disabled { opacity:.6; }
+  code { background:#eef5f0; padding:1px 5px; border-radius:5px; font-size:13px; }
+</style>
+</head>
+<body>
+<h1>فحص التنبيه</h1>
+<p class="lead">الصفحة دي بتفحص هل المتصفح بيقدر يسجّل الجهاز في التنبيهات ولا لأ. سيبها 10 ثواني وبعدين صوّرها.</p>
+
+<div class="row"><div class="k">حالة الإذن في المتصفح</div><div class="v" id="perm">…</div></div>
+<div class="row"><div class="k">هل المتصفح بيدعم التنبيهات</div><div class="v" id="support">…</div></div>
+<div class="row"><div class="k">service worker</div><div class="v" id="sw">…</div></div>
+<div class="row"><div class="k">اشتراك الدفع في المتصفح (PushSubscription)</div><div class="v" id="sub">…</div></div>
+<div class="row"><div class="k">توكن OneSignal</div><div class="v" id="token">…</div></div>
+<div class="row"><div class="k">آخر خطأ</div><div class="v" id="err">—</div></div>
+<div class="row"><div class="k">تفاصيل</div><div class="v big" id="detail">—</div></div>
+
+<button id="go">جرّب التسجيل دلوقتي</button>
+
+<script>
+(function () {
+  var APP = '1248f0d1-67f5-4750-8153-6fbaaa8af878';
+  function $(id) { return document.getElementById(id); }
+  function set(id, text, cls) { var e = $(id); e.textContent = text; if (cls) e.className = 'v ' + cls; }
+  var log = [];
+  function note(s) { log.push(s); $('detail').textContent = log.join('\n'); }
+
+  var supported = ('Notification' in window) && ('serviceWorker' in navigator) && !!navigator.serviceWorker;
+  set('support', supported ? 'نعم' : 'لا', supported ? 'ok' : 'bad');
+  set('perm', ('Notification' in window) ? Notification.permission : 'مش موجود', ('Notification' in window && Notification.permission === 'granted') ? 'ok' : 'warn');
+
+  (async function () {
+    try {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      set('sw', regs.length ? regs.map(function (r) { return (r.active ? 'active:' + r.active.scriptURL.split('/').pop() : 'no-active') + (r.waiting ? ' waiting' : ''); }).join(' | ') : 'مفيش service worker', regs.length ? 'ok' : 'bad');
+      var reg = await navigator.serviceWorker.getRegistration();
+      if (reg) {
+        try {
+          var s = await reg.pushManager.getSubscription();
+          set('sub', s ? 'موجود' : 'مفيش', s ? 'ok' : 'bad');
+          if (s) note('endpoint: ' + s.endpoint.slice(0, 60) + '…');
+        } catch (e) { set('sub', 'خطأ: ' + e.name, 'bad'); note('getSubscription: ' + e.name + ' ' + e.message); }
+      }
+    } catch (e) { set('sw', 'خطأ: ' + e.name, 'bad'); note('regs: ' + e.message); }
+
+    try {
+      await new Promise(function (res, rej) {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+        s.onload = res; s.onerror = function () { rej(new Error('cdn load failed')); };
+        document.head.appendChild(s);
+      });
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function (OS) { return OS.init({ appId: APP, serviceWorkerPath: '/sw.js', serviceWorkerParam: { scope: '/' } }); });
+      var tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        var OS = window.OneSignal;
+        var ps = OS && OS.User && OS.User.PushSubscription;
+        if (ps && ps.token) {
+          set('token', 'موجود ✓', 'ok');
+          clearInterval(t);
+        } else if (tries > 24) {
+          set('token', 'مفيش توكن', 'bad');
+          clearInterval(t);
+        }
+      }, 500);
+    } catch (e) { set('token', 'خطأ تحميل OneSignal', 'bad'); note('onesignal: ' + e.message); }
+  })();
+
+  setInterval(async function () {
+    try {
+      var regs = await navigator.serviceWorker.getRegistrations();
+      set('sw', regs.length ? regs.map(function (r) { return (r.active ? 'active:' + r.active.scriptURL.split('/').pop() : 'no-active') + (r.waiting ? ' waiting' : ''); }).join(' | ') : 'مفيش service worker', regs.length ? 'ok' : 'bad');
+      var reg = await navigator.serviceWorker.getRegistration();
+      if (reg && $('sub').textContent !== 'تم التسجيل ✓') {
+        try { var s2 = await reg.pushManager.getSubscription(); set('sub', s2 ? 'موجود' : 'مفيش', s2 ? 'ok' : 'bad'); } catch (e) { set('sub', 'خطأ: ' + e.name, 'bad'); }
+      }
+    } catch (e) {}
+  }, 1500);
+
+  $('go').addEventListener('click', async function () {
+    $('go').disabled = true;
+    log = []; $('detail').textContent = '';
+    try {
+      var p = await Notification.requestPermission();
+      set('perm', p, p === 'granted' ? 'ok' : 'warn');
+      note('requestPermission -> ' + p);
+      if (p !== 'granted') { $('go').disabled = false; return; }
+      var reg = await navigator.serviceWorker.getRegistration();
+      note('registration: ' + (reg ? reg.scope : 'none'));
+      var tries = 0;
+      var t = setInterval(async function () {
+        tries++;
+        var OS = window.OneSignal;
+        var ps = OS && OS.User && OS.User.PushSubscription;
+        if (ps && ps.token) {
+          set('token', 'موجود ✓', 'ok');
+          set('sub', 'تم التسجيل ✓', 'ok');
+          set('err', '—');
+          clearInterval(t);
+          $('go').disabled = false;
+          return;
+        }
+        if (tries > 20) {
+          clearInterval(t);
+          set('token', 'مفيش توكن', 'bad');
+          try {
+            var s2 = await reg.pushManager.getSubscription();
+            note('pushManager subscription: ' + (s2 ? 'exists' : 'none'));
+          } catch (e) { note('pushManager: ' + e.name + ' ' + e.message); }
+          $('go').disabled = false;
+        }
+      }, 700);
+      try { window.OneSignal.User.PushSubscription.optIn(); } catch (e) { note('optIn: ' + e.message); }
+    } catch (e) {
+      set('err', e.name + ': ' + e.message, 'bad');
+      note('failed: ' + e.name + ' ' + e.message);
+      $('go').disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
