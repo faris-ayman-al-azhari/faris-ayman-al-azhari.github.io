@@ -71,9 +71,8 @@
     };
   }
 
-  function showNote() {
-    var src = document.querySelector('.fz-note');
-    var msg = (src && src.textContent.trim()) || (EN ? "Notifications aren't live on the site yet." : 'التنبيهات لسه مش مفعّلة على الموقع.');
+  /* توست قصير تحت: بيستخدم لنص «التنبيهات مش مفعّلة» ولنتيجة الضغط على «فعّل التنبيه» */
+  function toast(msg) {
     var old = document.getElementById('fzNoteToast');
     if (old) old.remove();
     var box = document.createElement('div');
@@ -86,7 +85,21 @@
   }
 
 
-  window.fzNotifySubscribe = function () { if (subscribe) { subscribe(); return true; } showNote(); return false; };
+  function showNote() {
+    var src = document.querySelector('.fz-note');
+    toast((src && src.textContent.trim()) || (EN ? "Notifications aren't live on the site yet." : 'التنبيهات لسه مش مفعّلة على الموقع.'));
+  }
+
+  function resultText(ok) {
+    if (ok) return EN ? 'Notifications are on \u2713' : 'تم تفعيل التنبيه \u2713';
+    return EN ? "Couldn't switch it on. Reload the page and try once more." : 'مش عارفين نفعّل التنبيه. حدّث الصفحة وجرّب تاني.';
+  }
+
+  window.fzNotifySubscribe = function () {
+    if (!subscribe) { showNote(); return false; }
+    subscribe().then(function (ok) { toast(resultText(ok)); });
+    return true;
+  };
 
   fetch(P + '/data/settings.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (st) {
     var cfg = (st && st.notify) || {};
@@ -103,24 +116,67 @@
       window.OneSignalDeferred.push(function (OS) {
         return OS.init({ appId: appId, serviceWorkerPath: '/sw.js', serviceWorkerParam: { scope: '/' } });
       });
+      function psId(OS) {
+        try { var p = OS.User && OS.User.PushSubscription; return (p && p.id) ? p.id : null; } catch (e) { return null; }
+      }
+
+      /* تنظيف بقايا التركيب القديم قبل الاشتراك:
+         worker قديم على نفس النطاق، أو اشتراك دفع في المتصفح OneSignal مش عارفه */
+      function repair(OS) {
+        return new Promise(function (resolve) {
+          var work;
+          try {
+            work = navigator.serviceWorker.getRegistrations().then(function (regs) {
+              var jobs = [];
+              for (var i = 0; i < regs.length; i++) {
+                (function (r) {
+                  var foreign = r.scope === location.origin + '/' && r.active && r.active.scriptURL.indexOf('/sw.js') === -1;
+                  if (foreign) { jobs.push(r.unregister().catch(function () {})); return; }
+                  jobs.push(r.pushManager.getSubscription().then(function (sub) {
+                    if (sub && !psId(OS)) return sub.unsubscribe().catch(function () {});
+                  }).catch(function () {}));
+                })(regs[i]);
+              }
+              return Promise.all(jobs);
+            });
+          } catch (e) { work = Promise.resolve(); }
+          work.catch(function () {}).then(function () {
+            try { OS.User.PushSubscription.optIn(); } catch (e) {}
+            var tries = 0;
+            (function poll() {
+              if (psId(OS)) {
+                try { sessionStorage.removeItem('fz-notify-repair'); } catch (e) {}
+                resolve(true);
+                return;
+              }
+              if (++tries > 6) {
+                try {
+                  if (!sessionStorage.getItem('fz-notify-repair')) {
+                    sessionStorage.setItem('fz-notify-repair', '1');
+                    location.reload();
+                    return;
+                  }
+                } catch (e) {}
+                resolve(false);
+                return;
+              }
+              setTimeout(poll, 700);
+            })();
+          });
+        });
+      }
+
       subscribe = function () {
         return new Promise(function (resolve) {
           window.OneSignalDeferred.push(function (OS) {
             try {
-              var ps = OS.User && OS.User.PushSubscription;
-              if (window.Notification && Notification.permission === 'granted' && ps && typeof ps.optIn === 'function') {
-                ps.optIn();
-                resolve(true);
+              if (window.Notification && Notification.permission === 'granted') {
+                repair(OS).then(function (ok) { resolve(ok); });
                 return;
               }
               OS.Notifications.requestPermission().then(function (ok) {
-                if (ok) {
-                  try {
-                    var p2 = OS.User && OS.User.PushSubscription;
-                    if (p2 && typeof p2.optIn === 'function') p2.optIn();
-                  } catch (e) {}
-                }
-                resolve(!!ok);
+                if (!ok) { resolve(false); return; }
+                repair(OS).then(function (r) { resolve(r); });
               }).catch(function () { resolve(false); });
             } catch (e) { resolve(false); }
           });
@@ -213,9 +269,9 @@
       btn.addEventListener('click', function () {
         if (blocked) { hide(); return; }
         if (!subscribe) return;
-        subscribe();
         back.remove();
         sheet.remove();
+        subscribe().then(function (ok) { toast(resultText(ok)); });
       });
       act.appendChild(btn); act.appendChild(later);
       sheet.appendChild(act);
