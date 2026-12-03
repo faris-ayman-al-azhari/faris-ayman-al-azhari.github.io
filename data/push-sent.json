@@ -6,25 +6,6 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
-    "notifications": [
-      {
-        "id": "ac3f671d-c1c1-40ff-acbe-46dc7b979637",
-        "successful": 9,
-        "failed": 3,
-        "errored": 0,
-        "converted": 0,
-        "remaining": 0,
-        "queued_at": 1796306928,
-        "send_after": 1796306928,
-        "headings": {
-          "ar": "حبيبااااي",
-          "en": "حبيبااااي"
-        },
-        "contents": {
-          "ar": "مبروك الموقع",
-          "en": "مبروك الموقع"
-        }
-      }
-    ]
+    "export_error": "HTTPError: HTTP Error 405: Method Not Allowed"
   }
 }
