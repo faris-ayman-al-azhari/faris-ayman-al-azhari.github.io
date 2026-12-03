@@ -1,0 +1,30 @@
+name: send-custom-push
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/push-outbox.json
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: send-custom-push
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send the approved notifications
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+        run: python3 scripts/send_custom_push.py
+      - name: Record what was sent
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/push-outbox.json data/push-sent.json
+          if git diff --cached --quiet; then echo "nothing to record"; exit 0; fi
+          git commit -m "Auto: custom notification sent [skip ci]"
+          git pull --rebase --autostash origin main
+          git push
