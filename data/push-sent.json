@@ -2,7 +2,7 @@
   "sent": [
     "push-2"
   ],
-  "last_attempt": "2026-12-03 15:18",
+  "last_attempt": "2026-12-03 16:02",
   "last_result": "failed",
   "last_error": "HTTP 200 errors :: [\"All included players are not subscribed\"]"
 }
