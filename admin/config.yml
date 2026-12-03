@@ -338,6 +338,52 @@ collections:
                 - { label: الفيديوهات, value: videos }
                 - { label: الصور, value: photos }
                 - { label: المقالات والمنشورات, value: posts }
+      - name: notify_texts
+        label: «صيغ رسالة الإشعار»
+        file: data/notify-texts.json
+        format: json
+        fields:
+          - { name: icon, label: أيقونة الإشعار, widget: image, media_folder: /img, public_folder: /img, default: "/img/icon-192.png", required: false, hint: "الصورة الصغيرة اللي تظهر جنب الإشعار على موبايل الزائر. أفضل حاجة صورة مربعة ١٩٢×١٩٢ PNG. لو رفعت صورة مش مربعة هتتقص من النص." }
+          - name: video
+            label: إشعار الفيديو
+            widget: object
+            collapsed: true
+            required: false
+            summary: "رسالة إشعار الفيديو"
+            hint: "«{title}» بتتبدل بأول تلات كلمات من عنوان الفيديو، والباقي بيتشال."
+            fields:
+              - { name: ar, label: الصيغة بالعربي, widget: string, required: false, hint: "مثال: فارس أيمن الأزهري أضاف فيديو بعنوان «{title}»" }
+              - { name: en, label: الصيغة بالإنجليزي, widget: string, required: false }
+          - name: photo
+            label: إشعار الصورة
+            widget: object
+            collapsed: true
+            required: false
+            summary: "رسالة إشعار الصورة"
+            hint: "نفس الطريقة. الصورة نفسها مش بتظهر في الإشعار، الزائر بيدخل الموقع يشوفها."
+            fields:
+              - { name: ar, label: الصيغة بالعربي, widget: string, required: false, hint: "مثال: فارس أيمن الأزهري أضاف صورة بعنوان «{title}»" }
+              - { name: en, label: الصيغة بالإنجليزي, widget: string, required: false }
+          - name: post
+            label: إشعار المقال
+            widget: object
+            collapsed: true
+            required: false
+            summary: "رسالة إشعار المقال"
+            hint: "نفس الطريقة. أول تلات كلمات بس من العنوان."
+            fields:
+              - { name: ar, label: الصيغة بالعربي, widget: string, required: false, hint: "مثال: فارس أيمن الأزهري أضاف مقالًا بعنوان «{title}»" }
+              - { name: en, label: الصيغة بالإنجليزي, widget: string, required: false }
+      - name: notify_stats
+        label: عدد مشتركي التنبيه
+        file: data/notify-stats.json
+        format: json
+        fields:
+          - name: dashboard
+            label: عدد المشتركين
+            widget: string
+            required: false
+            hint: "مفيش حاجة محتاجة تتكتب هنا — العدد بيظهر في لوحة OneSignal بتاعتك. [اضغط هنا لفتح لوحة المشتركين](https://dashboard.onesignal.com/apps/1248f0d1-67f5-4750-8153-6fbaaa8af878/users) وسجّل دخولك بنفس حسابك."
       - name: visits
         label: الزيارات
         file: data/visits.json
