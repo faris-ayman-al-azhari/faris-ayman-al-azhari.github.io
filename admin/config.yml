@@ -148,6 +148,37 @@ collections:
               - { name: text, label: الكلام قبل الرابط, widget: string, required: false, hint: "مثال: تم نقل هذه المعلومات من" }
               - { name: link_text, label: كلمة الرابط, widget: string, required: false }
               - { name: url, label: الرابط الكامل (يبدأ بـ https), widget: string, required: false }
+  - name: broadcast
+    label: إرسال إشعار
+    files:
+      - name: push_outbox
+        label: «إشعار لكل المشتركين»
+        file: data/push-outbox.json
+        format: json
+        fields:
+          - name: messages
+            label: الإشعارات
+            widget: list
+            required: false
+            add_to_top: true
+            label_singular: إشعار
+            summary: "{{fields.status}} — {{fields.title}} — {{fields.message}}"
+            hint: "كل إشعار هنا هو مسودة لحد ما تحوّل حالته لـ«أرسل الآن لكل المشتركين» وتحفظ."
+            fields:
+              - { name: id, label: رقم الإشعار, widget: string, hint: "أي اسم مميز زي push-1. نفس الرقم مش بيتبعت مرتين، فلو عايز تبعت نفس الكلام تاني اعمل رقم جديد." }
+              - name: status
+                label: الحالة
+                widget: select
+                default: draft
+                options:
+                  - { label: "مسودة — مش هيتبعت حاجة", value: draft }
+                  - { label: "أرسل الآن لكل المشتركين", value: send }
+                  - { label: "تم الإرسال", value: sent }
+                hint: "سيبها «مسودة» وانت بتكتب. لما تكون متأكد من الكلام، غيّرها لـ«أرسل الآن» واحفظ — والإرسال بيحصل بمجرد الحفظ ومش بيرجع."
+              - { name: title, label: العنوان, widget: string, required: false, hint: "العنوان الغامق في الإشعار. لو سيبته فاضي هيظهر اسم الموقع." }
+              - { name: message, label: نص الإشعار, widget: text, hint: "الكلام اللي هيظهر في الإشعار نفسه." }
+              - { name: url, label: لينك عند الضغط (اختياري), widget: string, required: false, hint: "لو سيبته فاضي، الضغط على الإشعار بيفتح الصفحة الرئيسية." }
+              - { name: sent_at, label: وقت الإرسال, widget: string, required: false, hint: "بيتكتب تلقائي بعد ما الإشعار يتبعت — متكتبش فيه حاجة." }
   - name: settings
     label: إعدادات الموقع
     files:
