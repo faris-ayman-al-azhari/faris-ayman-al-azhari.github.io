@@ -6,69 +6,25 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
-    "app": {
-      "players": 12,
-      "messageable_players": 12,
-      "chrome_web_origin": "https://faris-ayman-al-azhari.github.io",
-      "safari_site_origin": "https://faris-ayman-al-azhari.github.io",
-      "channels": {
-        "voice": {
-          "enabled": false,
-          "platforms": []
+    "notifications": [
+      {
+        "id": "ac3f671d-c1c1-40ff-acbe-46dc7b979637",
+        "successful": 9,
+        "failed": 3,
+        "errored": 0,
+        "converted": 0,
+        "remaining": 0,
+        "queued_at": 1796306928,
+        "send_after": 1796306928,
+        "headings": {
+          "ar": "حبيبااااي",
+          "en": "حبيبااااي"
         },
-        "sms": {
-          "enabled": false,
-          "platforms": []
-        },
-        "email": {
-          "enabled": false,
-          "platforms": []
-        },
-        "push": {
-          "enabled": true,
-          "platforms": [
-            "safari",
-            "chrome_web",
-            "w3c_push"
-          ]
-        },
-        "iam": {
-          "enabled": false,
-          "platforms": []
-        },
-        "live_activities": {
-          "enabled": false,
-          "platforms": []
+        "contents": {
+          "ar": "مبروك الموقع",
+          "en": "مبروك الموقع"
         }
-      },
-      "site_name": "فارس أيمن الأزهري"
-    },
-    "segments": [
-      {
-        "name": "Total Subscriptions",
-        "size": null
-      },
-      {
-        "name": "Active Subscriptions",
-        "size": null
-      },
-      {
-        "name": "Inactive Subscriptions",
-        "size": null
-      },
-      {
-        "name": "Engaged Subscriptions",
-        "size": null
-      },
-      {
-        "name": "All SMS Subscriptions",
-        "size": null
-      },
-      {
-        "name": "All Email Subscriptions",
-        "size": null
       }
-    ],
-    "export_error": "HTTPError: HTTP Error 405: Method Not Allowed"
+    ]
   }
 }
