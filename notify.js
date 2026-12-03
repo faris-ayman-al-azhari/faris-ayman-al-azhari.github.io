@@ -101,7 +101,7 @@
       document.head.appendChild(s);
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(function (OS) {
-        return OS.init({ appId: appId, serviceWorkerPath: '/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/' } });
+        return OS.init({ appId: appId, serviceWorkerPath: '/sw.js', serviceWorkerParam: { scope: '/' } });
       });
       subscribe = function () {
         return new Promise(function (resolve) {
@@ -113,7 +113,15 @@
                 resolve(true);
                 return;
               }
-              OS.Notifications.requestPermission().then(function (ok) { resolve(!!ok); }).catch(function () { resolve(false); });
+              OS.Notifications.requestPermission().then(function (ok) {
+                if (ok) {
+                  try {
+                    var p2 = OS.User && OS.User.PushSubscription;
+                    if (p2 && typeof p2.optIn === 'function') p2.optIn();
+                  } catch (e) {}
+                }
+                resolve(!!ok);
+              }).catch(function () { resolve(false); });
             } catch (e) { resolve(false); }
           });
         });
