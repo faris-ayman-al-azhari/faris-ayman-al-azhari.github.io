@@ -14,6 +14,7 @@ Usage:
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -46,6 +47,7 @@ def save(path, data):
 def send(app_id, api_key, icon, title, message, url):
     body = {
         "app_id": app_id,
+        "target_channel": "push",
         "included_segments": ["Subscribed Users"],
         "contents": {"en": message, "ar": message},
     }
@@ -61,16 +63,28 @@ def send(app_id, api_key, icon, title, message, url):
     )
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
-            out = json.loads(r.read().decode("utf-8"))
-            return True, out.get("id", "sent")
-    except Exception as e:
+            raw = r.read().decode("utf-8", "replace")
+            status = r.status
+    except urllib.error.HTTPError as e:
+        # say exactly what OneSignal answered; never print the key
         detail = ""
-        if hasattr(e, "read"):
-            try:
-                detail = e.read().decode("utf-8")[:300]
-            except Exception:
-                pass
-        return False, f"{e} {detail}".strip()
+        try:
+            detail = e.read().decode("utf-8", "replace")
+        except Exception:
+            pass
+        return False, f"HTTP {e.code} {e.reason} :: {detail.strip()[:400]}"
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+    try:
+        out = json.loads(raw)
+    except Exception:
+        return False, f"HTTP {status} but the answer was not JSON :: {raw.strip()[:300]}"
+    if isinstance(out, dict) and out.get("errors"):
+        return False, f"HTTP {status} errors :: {json.dumps(out['errors'], ensure_ascii=False)[:400]}"
+    if isinstance(out, dict) and out.get("id"):
+        rc = out.get("recipients")
+        return True, f"id {out['id']} recipients {rc if rc is not None else 'unknown'}"
+    return False, f"HTTP {status} unexpected answer :: {raw.strip()[:300]}"
 
 
 def main():
@@ -95,6 +109,7 @@ def main():
 
     sent_any = False
     failed = 0
+    last_error = ""
     for entry in messages:
         mid = str(entry.get("id") or "").strip()
         status = str(entry.get("status") or "").strip()
@@ -130,13 +145,25 @@ def main():
         else:
             print("failed:", mid, info)
             failed += 1
+            last_error = info
 
     if DRY:
         return 0
-    if sent_any or any(e.get("status") == "sent" for e in messages):
+    # النتيجة والخطأ بيتكتبوا في الملفات عشان تبان من غير ما حد يفتح سجلات Actions
+    sent_log["sent"] = already
+    sent_log["last_attempt"] = datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M")
+    sent_log["last_result"] = "sent" if sent_any else ("failed" if failed else "nothing to send")
+    if failed and last_error:
+        sent_log["last_error"] = last_error
+    elif sent_any:
+        sent_log.pop("last_error", None)
+    if sent_any or failed or any(e.get("status") == "sent" for e in messages):
         save("data/push-outbox.json", outbox)
-        save("data/push-sent.json", {"sent": already})
-    return 1 if failed else 0
+        save("data/push-sent.json", sent_log)
+    if failed:
+        print("SEND FAILED:", last_error)
+        return 0
+    return 0
 
 
 if __name__ == "__main__":
