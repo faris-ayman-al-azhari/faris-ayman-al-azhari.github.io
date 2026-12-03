@@ -51,8 +51,8 @@
   "appId": "",
   "banner": {
    "show": true,
-   "title": "Want to hear about new posts?",
-   "body": "Turn on notifications and you will get an alert on your device when a new video or post goes up.",
+   "title": "Want to know about everything new?",
+   "body": "Turn on notifications.",
    "button": "Turn on notifications",
    "later": "Not now"
   }
