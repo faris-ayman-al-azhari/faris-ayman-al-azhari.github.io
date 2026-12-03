@@ -108,7 +108,19 @@
       note('requestPermission -> ' + p);
       if (p !== 'granted') { $('go').disabled = false; return; }
       var reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) { try { reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' }); note('registered /sw.js'); } catch (e) { note('register failed: ' + e.name + ' ' + e.message); } }
       note('registration: ' + (reg ? reg.scope : 'none'));
+      try {
+        var sub0 = await reg.pushManager.getSubscription();
+        if (sub0) { await sub0.unsubscribe(); note('removed old subscription'); }
+        var fresh = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        note('pushManager.subscribe OK: ' + fresh.endpoint.slice(0, 45) + '...');
+        set('sub', 'تم التسجيل في المتصفح ✓', 'ok');
+        set('err', '—');
+      } catch (e) {
+        set('err', e.name + ': ' + e.message, 'bad');
+        note('pushManager.subscribe FAILED: ' + e.name + ' ' + e.message);
+      }
       var tries = 0;
       var t = setInterval(async function () {
         tries++;
