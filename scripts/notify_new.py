@@ -115,7 +115,7 @@ def build(kind, item, index, texts):
 def send(app_id, api_key, icon, msg):
     body = {
         "app_id": app_id,
-        "included_segments": ["Subscribed Users"],
+        "included_segments": ["Active Subscriptions"],
         "headings": {"en": msg["ar"], "ar": msg["ar"]},
         "contents": {"en": msg["ar"], "ar": msg["ar"]},
         "url": msg["url"],
