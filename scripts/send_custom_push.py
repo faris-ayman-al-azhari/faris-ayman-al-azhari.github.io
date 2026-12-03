@@ -109,16 +109,18 @@ def main():
 
     # --- مؤقت: تشخيص حالة الاشتراكات (بيتشال بعد الاستخدام) ---
     if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
+        import gzip
+        import io
+        import csv
+        import time as _t
         diag = {}
         try:
             req = urllib.request.Request("https://api.onesignal.com/apps/" + app_id,
                                          headers={"Authorization": "Key " + api_key})
             with urllib.request.urlopen(req, timeout=30) as r:
                 app = json.loads(r.read().decode("utf-8", "replace"))
-            diag["app_keys"] = sorted(list(app.keys()))
-            diag["app"] = {k: app.get(k) for k in ("id", "name", "players", "messageable_players",
-                                                  "chrome_web_origin", "safari_site_origin",
-                                                  "web_push_enabled", "updated_at")}
+            diag["app"] = {k: app.get(k) for k in ("players", "messageable_players", "chrome_web_origin",
+                                                  "safari_site_origin", "channels", "site_name")}
         except Exception as e:
             diag["app_error"] = type(e).__name__ + ": " + str(e)
         try:
@@ -126,12 +128,45 @@ def main():
                                          headers={"Authorization": "Key " + api_key})
             with urllib.request.urlopen(req, timeout=30) as r:
                 seg = json.loads(r.read().decode("utf-8", "replace"))
-            diag["segments"] = [{"name": s.get("name"), "size": s.get("size")} for s in (seg or [])]
+            lst = seg.get("segments") if isinstance(seg, dict) else seg
+            diag["segments"] = [{"name": (s or {}).get("name"), "size": (s or {}).get("size")} for s in (lst or [])]
         except Exception as e:
             diag["segments_error"] = type(e).__name__ + ": " + str(e)
+        try:
+            req = urllib.request.Request("https://api.onesignal.com/apps/" + app_id + "/subscriptions/export",
+                                         data=b"{}",
+                                         headers={"Content-Type": "application/json",
+                                                  "Authorization": "Key " + api_key},
+                                         method="POST")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                ex = json.loads(r.read().decode("utf-8", "replace"))
+            url = ex.get("csv_file_url")
+            diag["export_has_url"] = bool(url)
+            raw = None
+            if url:
+                for _ in range(6):
+                    try:
+                        with urllib.request.urlopen(url, timeout=60) as r2:
+                            raw = r2.read()
+                        break
+                    except Exception:
+                        _t.sleep(3)
+            if raw:
+                txt = gzip.decompress(raw).decode("utf-8", "replace")
+                rows = list(csv.DictReader(io.StringIO(txt)))
+                diag["sub_count"] = len(rows)
+                diag["columns"] = list(rows[0].keys()) if rows else []
+                keep = []
+                for row in rows[:40]:
+                    keep.append({k: v for k, v in row.items() if k in ("id", "type", "notification_types", "invalid_identifier", "device_type", "external_user_id", "unsubscribed_at", "last_active", "created_at")})
+                diag["subs"] = keep
+            else:
+                diag["export_no_file"] = True
+        except Exception as e:
+            diag["export_error"] = type(e).__name__ + ": " + str(e)
         sent_log["diag"] = diag
         save("data/push-sent.json", sent_log)
-        print("DIAG", json.dumps(diag, ensure_ascii=False)[:3000])
+        print("DIAG", json.dumps(diag, ensure_ascii=False)[:4000])
         return 0
 
     sent_any = False
