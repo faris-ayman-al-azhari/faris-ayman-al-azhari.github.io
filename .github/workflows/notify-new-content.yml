@@ -1,0 +1,37 @@
+name: notify-new-content
+# Sends one push notification when a new video, photo or post is added in /admin.
+# Wording lives in data/notify-texts.json, the app id in data/settings.json.
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/videos.json
+      - data/photos.json
+      - data/posts.json
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: notify-new-content
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Send the push
+        env:
+          ONESIGNAL_API_KEY: ${{ secrets.ONESIGNAL_API_KEY }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 scripts/notify_new.py
+      - name: Remember what was sent
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notify-sent.json
+          if git diff --cached --quiet; then echo "nothing to remember"; exit 0; fi
+          git commit -m "Auto: notifications sent [skip ci]"
+          git pull --rebase --autostash origin main
+          git push
