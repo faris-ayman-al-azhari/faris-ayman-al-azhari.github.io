@@ -1,0 +1,28 @@
+{
+  "videos": [
+    {
+      "home_title": "What is holding you back?",
+      "title": "What is holding you back? A short conversation about sending blessings upon the Prophet #فارس_أيمن_الأزهري",
+      "tags": "#أنيميشن_ديني\n#فارس_أيمن_الأزهري",
+      "file": "/video/salawat.mp4",
+      "poster": "/video/salawat.jpg",
+      "description": ""
+    },
+    {
+      "home_title": "More than a chair",
+      "title": "More than a chair: a short conversation about helping the elderly #فارس_أيمن_الأزهري",
+      "tags": "#أنيميشن_ديني\n#فارس_أيمن_الأزهري",
+      "file": "/video/transit.mp4",
+      "poster": "/video/transit.jpg",
+      "description": ""
+    },
+    {
+      "home_title": "Lowering the gaze",
+      "title": "Lowering the gaze: a discussion on how a committed young man looks at the world #فارس_أيمن_الأزهري",
+      "tags": "#أنيميشن_ديني\n#فارس_أيمن_الأزهري",
+      "file": "/video/tired-moment.mp4",
+      "poster": "/video/tired-moment.jpg",
+      "description": ""
+    }
+  ]
+}

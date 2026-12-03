@@ -1,0 +1,60 @@
+{
+ "preview": "/img/og-sq.jpg",
+ "name": "Faris Ayman",
+ "surname": "Al-Azhari",
+ "name_en": "Faris Ayman Al-Azhari",
+ "facebook_url": "https://www.facebook.com/share/19qELrPVsx/",
+ "tiktok_url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
+ "portrait": "",
+ "post_avatar": "/img/1000692601.jpg",
+ "logo": "",
+ "layout": {
+  "reset": false,
+  "portrait": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
+  },
+  "logo": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
+  },
+  "name": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
+  }
+ },
+ "hero_color": "#1f4d3d",
+ "accent_color": "#e6c97a",
+ "bg_color": "#f5f9f6",
+ "hero_color2": "",
+ "side_color1": "",
+ "side_color2": "",
+ "hero_swap": "none",
+ "extra_sections": [],
+ "order": "videos-first",
+ "blocks": [],
+ "banner": {
+  "show": true,
+  "title": "Like the content?",
+  "body": "Install the site on your phone's home screen in one tap and come back whenever you like. (It takes no storage space and needs no sign-up)",
+  "button": "Install the site",
+  "later": "Not now"
+ },
+ "notify": {
+  "enabled": true,
+  "appId": "",
+  "banner": {
+   "show": true,
+   "title": "Want to hear about new posts?",
+   "body": "Turn on notifications and you will get an alert on your device when a new video or post goes up.",
+   "button": "Turn on notifications",
+   "later": "Not now"
+  }
+ }
+}
