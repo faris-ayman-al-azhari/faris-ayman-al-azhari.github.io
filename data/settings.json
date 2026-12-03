@@ -1,49 +1,60 @@
 {
-  "preview": "/img/og-sq.jpg",
-  "name": "فارس أيمن",
-  "surname": "الأزهري",
-  "name_en": "Faris Ayman Al-Azhari",
-  "facebook_url": "https://www.facebook.com/share/19qELrPVsx/",
-  "tiktok_url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
-  "portrait": "",
-  "post_avatar": "/img/1000692601.jpg",
-  "logo": "",
-  "layout": {
-    "reset": false,
-    "portrait": {
-      "x": 0,
-      "y": 0,
-      "dx": 0,
-      "dy": 0
-    },
-    "logo": {
-      "x": 0,
-      "y": 0,
-      "dx": 0,
-      "dy": 0
-    },
-    "name": {
-      "x": 0,
-      "y": 0,
-      "dx": 0,
-      "dy": 0
-    }
+ "preview": "/img/og-sq.jpg",
+ "name": "فارس أيمن",
+ "surname": "الأزهري",
+ "name_en": "Faris Ayman Al-Azhari",
+ "facebook_url": "https://www.facebook.com/share/19qELrPVsx/",
+ "tiktok_url": "https://www.tiktok.com/@faris..ayman?_r=1&_t=ZS-9Bo0ZuPrCDN",
+ "portrait": "",
+ "post_avatar": "/img/1000692601.jpg",
+ "logo": "",
+ "layout": {
+  "reset": false,
+  "portrait": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
   },
-  "hero_color": "#1f4d3d",
-  "accent_color": "#e6c97a",
-  "bg_color": "#f5f9f6",
-  "hero_color2": "",
-  "side_color1": "",
-  "side_color2": "",
-  "hero_swap": "none",
-  "extra_sections": [],
-  "order": "videos-first",
-  "blocks": [],
-  "banner": {
-    "show": true,
-    "title": "عجبك المحتوى؟",
-    "body": "ثبّت الموقع على شاشة موبايلك بضغطة واحدة وارجعله وقت ما تحب. (لا ياخذ من مساحه الهاتف ولا يحتاج الى تسجيل)",
-    "button": "ثبّت الموقع",
-    "later": "مش دلوقتي"
+  "logo": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
+  },
+  "name": {
+   "x": 0,
+   "y": 0,
+   "dx": 0,
+   "dy": 0
   }
+ },
+ "hero_color": "#1f4d3d",
+ "accent_color": "#e6c97a",
+ "bg_color": "#f5f9f6",
+ "hero_color2": "",
+ "side_color1": "",
+ "side_color2": "",
+ "hero_swap": "none",
+ "extra_sections": [],
+ "order": "videos-first",
+ "blocks": [],
+ "banner": {
+  "show": true,
+  "title": "عجبك المحتوى؟",
+  "body": "ثبّت الموقع على شاشة موبايلك بضغطة واحدة وارجعله وقت ما تحب. (لا ياخذ من مساحه الهاتف ولا يحتاج الى تسجيل)",
+  "button": "ثبّت الموقع",
+  "later": "مش دلوقتي"
+ },
+ "notify": {
+  "enabled": true,
+  "appId": "",
+  "banner": {
+   "show": true,
+   "title": "عايز يوصلك الجديد؟",
+   "body": "اشترك في التنبيه وهتلاقي إشعار على جهازك أول ما ينزل فيديو أو مقال جديد على الموقع.",
+   "button": "فعّل التنبيه",
+   "later": "مش دلوقتي"
+  }
+ }
 }

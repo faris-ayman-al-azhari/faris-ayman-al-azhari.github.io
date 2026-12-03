@@ -1,0 +1,11 @@
+{
+  "items": [
+    { "show": true, "type": "lang", "label_ar": "", "label_en": "" },
+    { "show": true, "type": "sep", "label_ar": "", "label_en": "" },
+    { "show": true, "type": "notify", "label_ar": "اشتراك التنبيه", "label_en": "Notifications", "icon": "bell" },
+    { "show": true, "type": "page", "label_ar": "عن فارس", "label_en": "About Fares", "url": "/about.html", "icon": "person" },
+    { "show": true, "type": "social", "label_ar": "سوشيال", "label_en": "Social" },
+    { "show": true, "type": "install", "label_ar": "تثبيت الموقع", "label_en": "Install the site", "icon": "download" },
+    { "show": true, "type": "share", "label_ar": "مشاركة الموقع", "label_en": "Share the site", "icon": "share" }
+  ]
+}
