@@ -7,7 +7,7 @@
   "last_result": "sent",
   "diag": {
     "has_url": true,
-    "count": 12,
+    "count": 13,
     "columns": [
       "id",
       "identifier",
@@ -71,6 +71,15 @@
         "device_os": "157",
         "last_active": "2026-12-03 13:40:50",
         "created_at": "2026-12-03 13:40:50"
+      },
+      {
+        "id": "881e900a-c29c-41e3-9094-b1406dfa5581",
+        "invalid_identifier": "f",
+        "device_type": "5",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "last_active": "2026-12-03 14:25:23",
+        "created_at": "2026-12-03 14:25:23"
       },
       {
         "id": "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f",
