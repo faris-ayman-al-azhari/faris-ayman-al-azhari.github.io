@@ -337,3 +337,13 @@ collections:
                 - { label: الفيديوهات, value: videos }
                 - { label: الصور, value: photos }
                 - { label: المقالات والمنشورات, value: posts }
+      - name: visits
+        label: الزيارات
+        file: data/visits.json
+        format: json
+        fields:
+          - name: dashboard
+            label: لوحة الزيارات
+            widget: string
+            required: false
+            hint: "مفيش حاجة محتاجة تتكتب هنا — كل الأرقام (إجمالي الزيارات، زيارات النهارده، الزوار، وأكثر الصفحات زيارة) موجودة في لوحة GoatCounter. [اضغط هنا لفتح لوحة الزيارات](https://farisayman.goatcounter.com) وسجّل دخولك بنفس الإيميل اللي سجّلت بيه."
