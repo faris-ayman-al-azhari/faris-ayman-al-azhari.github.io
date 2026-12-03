@@ -1,15 +1,9 @@
 {
   "icon": "/img/icon-logo-192.png",
-  "video": {
-    "ar": "فارس أيمن الأزهري أضاف فيديو بعنوان «{title}»",
-    "en": "Faris Ayman Al-Azhari added a video titled \"{title}\""
-  },
-  "photo": {
-    "ar": "فارس أيمن الأزهري أضاف صورة بعنوان «{title}»",
-    "en": "Faris Ayman Al-Azhari added a photo titled \"{title}\""
-  },
-  "post": {
-    "ar": "فارس أيمن الأزهري أضاف مقالًا بعنوان «{title}»",
-    "en": "Faris Ayman Al-Azhari added an article titled \"{title}\""
-  }
+  "video_ar": "فارس أيمن الأزهري أضاف فيديو بعنوان «{title}»",
+  "video_en": "Faris Ayman Al-Azhari added a video titled \"{title}\"",
+  "photo_ar": "فارس أيمن الأزهري أضاف صورة بعنوان «{title}»",
+  "photo_en": "Faris Ayman Al-Azhari added a photo titled \"{title}\"",
+  "post_ar": "فارس أيمن الأزهري أضاف مقالًا بعنوان «{title}»",
+  "post_en": "Faris Ayman Al-Azhari added an article titled \"{title}\""
 }
