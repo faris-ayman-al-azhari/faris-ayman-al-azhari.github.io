@@ -6,50 +6,69 @@
   "last_result": "failed",
   "last_error": "HTTP 200 errors :: [\"All included players are not subscribed\"]",
   "diag": {
-    "app_keys": [
-      "additional_data_is_root_payload",
-      "apns_bundle_id",
-      "apns_env",
-      "apns_key_id",
-      "apns_team_id",
-      "channels",
-      "chrome_web_default_notification_icon",
-      "chrome_web_gcm_sender_id",
-      "chrome_web_key",
-      "chrome_web_origin",
-      "chrome_web_sub_domain",
-      "conversion_attribution_window_email",
-      "conversion_attribution_window_iam",
-      "conversion_attribution_window_push",
-      "conversion_attribution_window_sms",
-      "created_at",
-      "fcm_sender_id",
-      "id",
-      "messageable_players",
-      "name",
-      "organization_id",
-      "players",
-      "safari_apns_certificate",
-      "safari_icon_128_128",
-      "safari_icon_16_16",
-      "safari_icon_256_256",
-      "safari_icon_32_32",
-      "safari_icon_64_64",
-      "safari_push_id",
-      "safari_site_origin",
-      "site_name",
-      "updated_at"
-    ],
     "app": {
-      "id": "1248f0d1-67f5-4750-8153-6fbaaa8af878",
-      "name": "Faris Ayman Al-Azhari Site",
       "players": 12,
       "messageable_players": 12,
       "chrome_web_origin": "https://faris-ayman-al-azhari.github.io",
       "safari_site_origin": "https://faris-ayman-al-azhari.github.io",
-      "web_push_enabled": null,
-      "updated_at": "2026-11-29T20:09:15.200Z"
+      "channels": {
+        "voice": {
+          "enabled": false,
+          "platforms": []
+        },
+        "sms": {
+          "enabled": false,
+          "platforms": []
+        },
+        "email": {
+          "enabled": false,
+          "platforms": []
+        },
+        "push": {
+          "enabled": true,
+          "platforms": [
+            "safari",
+            "chrome_web",
+            "w3c_push"
+          ]
+        },
+        "iam": {
+          "enabled": false,
+          "platforms": []
+        },
+        "live_activities": {
+          "enabled": false,
+          "platforms": []
+        }
+      },
+      "site_name": "فارس أيمن الأزهري"
     },
-    "segments_error": "AttributeError: 'str' object has no attribute 'get'"
+    "segments": [
+      {
+        "name": "Total Subscriptions",
+        "size": null
+      },
+      {
+        "name": "Active Subscriptions",
+        "size": null
+      },
+      {
+        "name": "Inactive Subscriptions",
+        "size": null
+      },
+      {
+        "name": "Engaged Subscriptions",
+        "size": null
+      },
+      {
+        "name": "All SMS Subscriptions",
+        "size": null
+      },
+      {
+        "name": "All Email Subscriptions",
+        "size": null
+      }
+    ],
+    "export_error": "HTTPError: HTTP Error 405: Method Not Allowed"
   }
 }
