@@ -107,6 +107,33 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
+    # --- مؤقت: تشخيص حالة الاشتراكات (بيتشال بعد الاستخدام) ---
+    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
+        diag = {}
+        try:
+            req = urllib.request.Request("https://api.onesignal.com/apps/" + app_id,
+                                         headers={"Authorization": "Key " + api_key})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                app = json.loads(r.read().decode("utf-8", "replace"))
+            diag["app_keys"] = sorted(list(app.keys()))
+            diag["app"] = {k: app.get(k) for k in ("id", "name", "players", "messageable_players",
+                                                  "chrome_web_origin", "safari_site_origin",
+                                                  "web_push_enabled", "updated_at")}
+        except Exception as e:
+            diag["app_error"] = type(e).__name__ + ": " + str(e)
+        try:
+            req = urllib.request.Request("https://api.onesignal.com/apps/" + app_id + "/segments?limit=50",
+                                         headers={"Authorization": "Key " + api_key})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                seg = json.loads(r.read().decode("utf-8", "replace"))
+            diag["segments"] = [{"name": s.get("name"), "size": s.get("size")} for s in (seg or [])]
+        except Exception as e:
+            diag["segments_error"] = type(e).__name__ + ": " + str(e)
+        sent_log["diag"] = diag
+        save("data/push-sent.json", sent_log)
+        print("DIAG", json.dumps(diag, ensure_ascii=False)[:3000])
+        return 0
+
     sent_any = False
     failed = 0
     last_error = ""
