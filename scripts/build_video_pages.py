@@ -26,13 +26,24 @@ def linkify(text):
         pos = mm.end()
     out.append(esc(text[pos:]))
     return "".join(out)
-def video_title_html(title):
-    """Video page heading: VIDEO_TAG on its own line, directly above the owner's name hashtag."""
+DEFAULT_TAGS = (VIDEO_TAG, NAME_TAG)
+def video_tags(v):
+    """Hashtags under the video page heading: the admin's per-video list, or both tags when the field is missing."""
+    if "tags" not in v:
+        return list(DEFAULT_TAGS)
+    out = []
+    for part in re.split(r"[\s,\u060c]+", str(v.get("tags") or "")):
+        part = part.strip()
+        if not part: continue
+        out.append(part if part.startswith("#") else "#" + part)
+    return out
+def video_title_html(title, v):
+    """Video page heading: the title text, then each hashtag on its own line (owner request)."""
     t = esc((title or "").strip())
-    i = t.rfind(NAME_TAG)
-    if i >= 0:
-        return f'{t[:i].rstrip()}<br>{esc(VIDEO_TAG)}<br>{t[i:]}'
-    return f'{t}<br>{esc(VIDEO_TAG)}'
+    i = t.rfind(esc(NAME_TAG))
+    if i >= 0 and not t[i + len(esc(NAME_TAG)):].strip():
+        t = t[:i].rstrip()          # the name tag comes from the tags list now, not from the title text
+    return t + "".join(f"<br>{esc(x)}" for x in video_tags(v))
 def load(name, key):
     p = os.path.join(ROOT, "data", name)
     if not os.path.exists(p): return []
@@ -279,7 +290,7 @@ def main():
         if desc: ld["description"] = desc
         ud = upload_date(vrel)
         if ud: ld["uploadDate"] = ud
-        b = f'    <h2 class="vp-title">{video_title_html(title)}</h2>\n'
+        b = f'    <h2 class="vp-title">{video_title_html(title, v)}</h2>\n'
         b += f'    <video class="vp-video" controls playsinline preload="metadata" poster="{purl}" src="{vurl}"></video>\n'
         if desc: b += f'    <p class="vp-text">{linkify(desc)}</p>\n'
         prev = vids[i-1] if i > 0 else None
