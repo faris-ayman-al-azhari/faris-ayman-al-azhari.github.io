@@ -6,10 +6,7 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
-    "vapid": "(OneSignal Shared Google Server API Key)",
-    "players": 15,
-    "messageable": 12,
-    "count": 15,
+    "count": 17,
     "subs": [
       {
         "id": "09b7da0d-fa3e-4eea-bb71-104da3682b12",
@@ -108,6 +105,14 @@
         "last_active": "2026-12-03 13:38:01"
       },
       {
+        "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
+        "device_model": "Linux armv81",
+        "device_type": "5",
+        "invalid_identifier": "f",
+        "created_at": "2026-12-03 14:52:30",
+        "last_active": "2026-12-04 06:08:05"
+      },
+      {
         "id": "c527838d-c659-4e00-a70b-b12d5d958b06",
         "device_model": "Linux x86_64",
         "device_type": "5",
@@ -124,6 +129,14 @@
         "last_active": "2026-12-03 13:42:47"
       },
       {
+        "id": "c87a1c23-7d43-4cb3-bc01-c2c4c0c74ac2",
+        "device_model": "Linux armv81",
+        "device_type": "5",
+        "invalid_identifier": "f",
+        "created_at": "2026-12-03 14:52:27",
+        "last_active": "2026-12-03 14:52:27"
+      },
+      {
         "id": "efad5811-9a34-4eff-9f69-09bfb4ba8ce2",
         "device_model": "Linux x86_64",
         "device_type": "5",
@@ -131,6 +144,7 @@
         "created_at": "2026-12-03 13:43:51",
         "last_active": "2026-12-03 13:43:51"
       }
-    ]
+    ],
+    "real_devices": []
   }
 }
