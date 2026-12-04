@@ -107,6 +107,63 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
+    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
+        import gzip
+        import io
+        import csv
+        import time as _t
+        diag = {}
+        try:
+            req = urllib.request.Request("https://api.onesignal.com/players/csv_export?app_id=" + app_id,
+                                         data=b"{}",
+                                         headers={"Content-Type": "application/json",
+                                                  "Authorization": "Key " + api_key},
+                                         method="POST")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                ex = json.loads(r.read().decode("utf-8", "replace"))
+            url = ex.get("csv_file_url")
+            raw = None
+            for _ in range(8):
+                if not url:
+                    break
+                try:
+                    with urllib.request.urlopen(url, timeout=60) as r2:
+                        raw = r2.read()
+                    break
+                except Exception:
+                    _t.sleep(3)
+            if raw:
+                txt = gzip.decompress(raw).decode("utf-8", "replace")
+                rows = list(csv.DictReader(io.StringIO(txt)))
+                diag["count"] = len(rows)
+                diag["subs"] = [{k: row.get(k) for k in ("id", "device_model", "device_type", "invalid_identifier", "created_at", "last_active")} for row in rows]
+            else:
+                diag["no_file"] = True
+        except Exception as e:
+            diag["export_error"] = type(e).__name__ + ": " + str(e)
+        real = [s for s in diag.get("subs", []) if not str(s.get("device_model") or "").startswith("Linux")]
+        diag["real_devices"] = real
+        if real:
+            sent_log["sent"] = [x for x in (sent_log.get("sent") or []) if str(x) != "1"]
+            for e in messages:
+                if str(e.get("id")) == "1":
+                    e["status"] = "send"
+                    e.pop("sent_at", None)
+            ok, info = send(app_id, api_key, icon, "حبيبااااي", "مبروك الموقع", "")
+            diag["send_ok"] = ok
+            diag["send_info"] = info
+            if ok:
+                for e in messages:
+                    if str(e.get("id")) == "1":
+                        e["status"] = "sent"
+                        e["sent_at"] = datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M")
+                sent_log["sent"] = (sent_log.get("sent") or []) + ["1"]
+            save("data/push-outbox.json", outbox)
+        sent_log["diag"] = diag
+        save("data/push-sent.json", sent_log)
+        print("DIAG", json.dumps(diag, ensure_ascii=False)[:4000])
+        return 0
+
     sent_any = False
     failed = 0
     last_error = ""
