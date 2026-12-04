@@ -113,7 +113,11 @@
       try {
         var sub0 = await reg.pushManager.getSubscription();
         if (sub0) { await sub0.unsubscribe(); note('removed old subscription'); }
-        var fresh = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        var key = (window.OneSignal && window.OneSignal.config && window.OneSignal.config.vapidPublicKey) || '';
+        note('vapid key: ' + (key ? 'found' : 'MISSING'));
+        var opts = { userVisibleOnly: true };
+        if (key) opts.applicationServerKey = urlB64ToUint8Array(key);
+        var fresh = await reg.pushManager.subscribe(opts);
         note('pushManager.subscribe OK: ' + fresh.endpoint.slice(0, 45) + '...');
         set('sub', 'تم التسجيل في المتصفح ✓', 'ok');
         set('err', '—');
@@ -151,6 +155,13 @@
       $('go').disabled = false;
     }
   });
+  function urlB64ToUint8Array(b64) {
+    var pad = '='.repeat((4 - b64.length % 4) % 4);
+    var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
 })();
 </script>
 </body>
