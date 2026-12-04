@@ -107,55 +107,6 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
-    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
-        diag = {}
-        players = []
-        try:
-            url = "https://api.onesignal.com/players?app_id=" + app_id + "&limit=300&offset=0"
-            req = urllib.request.Request(url, headers={"Authorization": "Key " + api_key})
-            with urllib.request.urlopen(req, timeout=45) as r:
-                pj = json.loads(r.read().decode("utf-8", "replace"))
-            for p in (pj.get("players") or []):
-                players.append({k: p.get(k) for k in ("id", "device_model", "device_os", "device_type", "last_active", "notification_types", "session_count", "language", "timezone", "invalid_identifier", "identifier")})
-            diag["players_count"] = len(players)
-            diag["players"] = players
-        except Exception as e:
-            diag["players_error"] = type(e).__name__ + ": " + str(e)[:300]
-        targets = [p["id"] for p in players if "armv" in str(p.get("device_model") or "")]
-        diag["targets"] = targets
-        if targets:
-            body = {
-                "app_id": app_id,
-                "target_channel": "push",
-                "include_player_ids": targets,
-                "contents": {"en": "مبروك الموقع", "ar": "مبروك الموقع"},
-                "headings": {"en": "حبيبااااي", "ar": "حبيبااااي"},
-                "url": SITE + "/",
-            }
-            if icon:
-                body["chrome_web_icon"] = icon if icon.startswith("http") else SITE + icon
-            req = urllib.request.Request(API, data=json.dumps(body).encode("utf-8"),
-                                         headers={"Content-Type": "application/json",
-                                                  "Authorization": "Key " + api_key})
-            try:
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    out = json.loads(r.read().decode("utf-8", "replace"))
-                diag["send"] = {"ok": True, "id": out.get("id"), "recipients": out.get("recipients"),
-                                "errors": out.get("errors")}
-            except urllib.error.HTTPError as e:
-                d = ""
-                try:
-                    d = e.read().decode("utf-8", "replace")
-                except Exception:
-                    pass
-                diag["send"] = {"ok": False, "code": e.code, "detail": d.strip()[:500]}
-            except Exception as e:
-                diag["send"] = {"ok": False, "err": type(e).__name__ + ": " + str(e)[:300]}
-        sent_log["diag"] = diag
-        save("data/push-sent.json", sent_log)
-        print("DIAG", json.dumps(diag, ensure_ascii=False)[:6000])
-        return 0
-
     sent_any = False
     failed = 0
     last_error = ""
