@@ -107,6 +107,62 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
+    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
+        import time as _t
+        diag = {}
+        def get(u):
+            req = urllib.request.Request(u, headers={"Authorization": "Key " + api_key})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        players = []
+        try:
+            pj = get("https://api.onesignal.com/players?app_id=" + app_id + "&limit=300&offset=0")
+            for p in (pj.get("players") or []):
+                players.append({k: p.get(k) for k in ("id", "device_model", "language", "created_at", "last_active", "notification_types", "invalid_identifier")})
+        except Exception as e:
+            diag["players_error"] = type(e).__name__ + ": " + str(e)[:200]
+        diag["players"] = players
+        ar = [p for p in players if p.get("language") == "ar" and not p.get("invalid_identifier")]
+        ar.sort(key=lambda p: p.get("created_at") or 0, reverse=True)
+        target = ar[0] if ar else None
+        diag["target"] = {"id": target.get("id"), "created_at": target.get("created_at"), "last_active": target.get("last_active")} if target else None
+        if target and (target.get("created_at") or 0) > 1796365000:
+            body = {"app_id": app_id, "target_channel": "push",
+                    "include_player_ids": [target["id"]],
+                    "contents": {"en": "مبروك الموقع", "ar": "مبروك الموقع"},
+                    "headings": {"en": "حبيبااااي", "ar": "حبيبااااي"},
+                    "url": SITE + "/"}
+            if icon:
+                body["chrome_web_icon"] = icon if icon.startswith("http") else SITE + icon
+            req = urllib.request.Request(API, data=json.dumps(body).encode("utf-8"),
+                                         headers={"Content-Type": "application/json", "Authorization": "Key " + api_key})
+            nid = None
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    out = json.loads(r.read().decode("utf-8", "replace"))
+                nid = out.get("id")
+                diag["send"] = {"ok": True, "id": nid, "recipients": out.get("recipients"), "errors": out.get("errors")}
+            except urllib.error.HTTPError as e:
+                d = ""
+                try:
+                    d = e.read().decode("utf-8", "replace")
+                except Exception:
+                    pass
+                diag["send"] = {"ok": False, "code": e.code, "detail": d.strip()[:400]}
+            except Exception as e:
+                diag["send"] = {"ok": False, "err": type(e).__name__ + ": " + str(e)[:200]}
+            if nid:
+                _t.sleep(25)
+                try:
+                    n = get("https://api.onesignal.com/notifications/" + nid + "?app_id=" + app_id)
+                    diag["notif"] = {k: n.get(k) for k in ("successful", "failed", "errored", "remaining", "platform_delivery_stats")}
+                except Exception as e:
+                    diag["notif_error"] = type(e).__name__ + ": " + str(e)[:200]
+        sent_log["diag"] = diag
+        save("data/push-sent.json", sent_log)
+        print("DIAG", json.dumps(diag, ensure_ascii=False)[:6000])
+        return 0
+
     sent_any = False
     failed = 0
     last_error = ""
