@@ -107,30 +107,6 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
-    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
-        diag = {"details": []}
-        try:
-            url = "https://api.onesignal.com/players?app_id=" + app_id + "&limit=300&offset=0"
-            req = urllib.request.Request(url, headers={"Authorization": "Key " + api_key})
-            with urllib.request.urlopen(req, timeout=45) as r:
-                pj = json.loads(r.read().decode("utf-8", "replace"))
-            ids = [p["id"] for p in (pj.get("players") or []) if "armv" in str(p.get("device_model") or "")]
-            for pid in ids:
-                try:
-                    req2 = urllib.request.Request("https://api.onesignal.com/players/" + pid + "?app_id=" + app_id,
-                                                  headers={"Authorization": "Key " + api_key})
-                    with urllib.request.urlopen(req2, timeout=30) as r2:
-                        d = json.loads(r2.read().decode("utf-8", "replace"))
-                    diag["details"].append({k: d.get(k) for k in ("id", "device_model", "device_os", "device_type", "timezone", "language", "country", "sdk", "session_count", "created_at", "last_active", "test_type", "notification_types", "ip")})
-                except Exception as e:
-                    diag["details"].append({"id": pid, "err": type(e).__name__ + ": " + str(e)[:200]})
-        except Exception as e:
-            diag["error"] = type(e).__name__ + ": " + str(e)[:300]
-        sent_log["diag"] = diag
-        save("data/push-sent.json", sent_log)
-        print("DIAG", json.dumps(diag, ensure_ascii=False)[:6000])
-        return 0
-
     sent_any = False
     failed = 0
     last_error = ""
