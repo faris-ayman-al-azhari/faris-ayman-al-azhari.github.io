@@ -387,7 +387,8 @@
       setTimeout(function () {
         if (document.getElementById('fzNotify')) return;
         var pw = document.getElementById('fzPwa');
-        if (pw) { if (!force) return; pw.remove(); }
+        var denied = !!(st && st.permission === 'denied');
+        if (pw) { if (!force && !denied) return; pw.remove(); }
         show(st);
       }, 2200);
     });
