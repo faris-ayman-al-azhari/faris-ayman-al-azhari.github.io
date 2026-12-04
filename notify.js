@@ -60,6 +60,29 @@
     if (/Android/i.test(ua) && /; wv\)/i.test(ua) && /Version\/\d/.test(ua)) return true;
     return false;
   }
+  /* الحالة بتتغير من إعدادات المتصفح برّه الصفحة، والتاب المفتوح بيفضل فاكر القيمة
+     القديمة لحد ما يتنقل من جديد، فبنسأل المتصفح تاني أول ما الصفحة ترجع للواجهة */
+  function watchPermission(onChange) {
+    if (!('Notification' in window)) return;
+    var last = Notification.permission;
+    function check() {
+      var p = window.Notification ? Notification.permission : 'denied';
+      if (p === last) return;
+      last = p;
+      onChange(p);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+    window.addEventListener('focus', check);
+    window.addEventListener('pageshow', check);
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'notifications' }).then(function (st) {
+          st.onchange = check;
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   function vapidKey() {
     try { if (window.OneSignal && window.OneSignal.config && window.OneSignal.config.vapidPublicKey) return window.OneSignal.config.vapidPublicKey; } catch (e) {}
     return null;
@@ -190,15 +213,17 @@
       primary.style.textDecoration = 'none';
       p(EN ? 'If nothing happens, open Chrome and type the site address.' : 'لو مفتحش، افتح كروم واكتب عنوان الموقع.', true);
     } else if (step === 'denied') {
-      h4(EN ? 'Notifications are blocked by the browser' : 'الإشعارات مقفولة من المتصفح');
-      p(EN ? 'The page cannot ask for permission again. The block is outside the site, in one of these two places:' : 'الصفحة مش قادرة تطلب السماح تاني، والقفل ده متسجل برّه الموقع. واحد من الاتنين دول هو السبب:');
-      box(EN ? '1) Chrome app notifications: Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow' : 'أ) إشعارات تطبيق كروم: الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح');
-      box(EN ? '2) Chrome settings: \u22ee \u2190 Settings \u2190 Site settings \u2190 Notifications \u2190 let sites ask' : 'ب) إعدادات كروم: \u22ee \u2190 الإعدادات \u2190 إعدادات المواقع \u2190 الإشعارات \u2190 «المواقع تقدر تسأل»');
-      p(EN ? 'Clearing the site data does not undo this block, because it is stored in the browser or the phone, not on the site.' : 'مسح بيانات الموقع مش بيفك القفل ده، لأنه متسجل في المتصفح أو الموبايل مش في الموقع.', true);
-      primary = el('button', 'fz-pwa-btn', EN ? 'Try again' : 'جرّب تاني'); primary.type = 'button';
+      h4(EN ? 'Notifications are blocked for this site' : 'الإشعارات مقفولة للموقع ده');
+      p(EN ? 'The block is stored in the browser, not on the site. The step that actually clears it is (A): the site has to come off the blocked list.' : 'القفل متسجل في المتصفح مش في الموقع. الخطوة اللي بتفكّه فعلاً هي (أ): الموقع لازم يتشال من قايمة المرفوضة.');
+      box(EN ? 'A) In Chrome: \u22ee \u2190 Settings \u2190 Site settings \u2190 Notifications \u2190 find this site under "Blocked" \u2190 tap it \u2190 "Reset permissions"' : 'أ) من كروم: \u22ee \u2190 الإعدادات \u2190 إعدادات المواقع \u2190 الإشعارات \u2190 هتلاقي الموقع تحت «مرفوضة» \u2190 دوس عليه \u2190 «إعادة ضبط الأذونات»');
+      box(EN ? 'B) Or from the page: tap the \u24d8 or lock icon next to the address \u2190 Permissions \u2190 Notifications \u2190 Allow' : 'ب) أو من الصفحة نفسها: دوس على علامة \u24d8 أو القفل جنب عنوان الموقع \u2190 الأذونات \u2190 الإشعارات \u2190 السماح');
+      box(EN ? 'C) If the site is not in that list: Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow (the Chrome app notifications themselves)' : 'ج) لو الموقع مش موجود في القايمة: الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح (ده إشعارات تطبيق كروم نفسه)');
+      box(EN ? 'D) Still blocked after all of it: open the site in another browser (Firefox or Samsung Internet); it asks once and works.' : 'د) ولو لسه مقفولة بعد كل ده: افتح الموقع في متصفح تاني (فايرفوكس أو سامسونج إنترنت)، هيسألك مرة واحدة وهتشتغل.');
+      p(EN ? 'After (A) or (B), tap the button below. The page reads the permission from the browser itself; an open tab keeps the old value until it reloads, so the reload is what makes the change take effect.' : 'بعد ما تعمل (أ) أو (ب)، دوس الزرار اللي تحت. الصفحة بتقرا الحالة من المتصفح نفسه، بس التاب المفتوح بيفضل فاكر الحالة القديمة لحد ما يتحدّث، فالتحديث هو اللي بيخلي التغيير يبان.', true);
+      primary = el('button', 'fz-pwa-btn', EN ? 'Done, reload and check' : 'عملتها، حدّث وجرّب'); primary.type = 'button';
       primary.addEventListener('click', function () {
-        back.remove();
-        attempt();
+        try { sessionStorage.setItem(RETRY_KEY, '1'); } catch (e) {}
+        location.reload();
       });
     } else {
       var map = {
@@ -375,6 +400,15 @@
         }
       }
     } catch (e) {}
+
+    /* أول ما الإذن يتغيّر من برّه (إعدادات كروم)، بنشيل البطاقة ونكمّل لوحده */
+    watchPermission(function (p) {
+      var a = document.getElementById('fzNotifyBack'); if (a) a.remove();
+      var c = document.getElementById('fzNotifyResult'); if (c) c.remove();
+      try { localStorage.removeItem(HIDE_KEY); } catch (e) {}
+      if (p === 'granted') { attempt(); return; }
+      if (p === 'default') { show({ subscribed: false, permission: 'default' }); }
+    });
 
     if (b.show === false) return;
     if (!force && !live) return;
