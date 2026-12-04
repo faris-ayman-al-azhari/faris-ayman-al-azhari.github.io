@@ -107,6 +107,26 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
+    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
+        diag = {}
+        try:
+            url = "https://api.onesignal.com/players?app_id=" + app_id + "&limit=300&offset=0"
+            req = urllib.request.Request(url, headers={"Authorization": "Key " + api_key})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                pj = json.loads(r.read().decode("utf-8", "replace"))
+            rows = []
+            for p in (pj.get("players") or []):
+                rows.append({k: p.get(k) for k in ("id", "device_model", "device_os", "language", "created_at", "last_active", "notification_types", "invalid_identifier", "session_count", "timezone")})
+            rows.sort(key=lambda x: x.get("created_at") or 0, reverse=True)
+            diag["count"] = len(rows)
+            diag["newest"] = rows[:12]
+        except Exception as e:
+            diag["error"] = type(e).__name__ + ": " + str(e)[:300]
+        sent_log["diag"] = diag
+        save("data/push-sent.json", sent_log)
+        print("DIAG", json.dumps(diag, ensure_ascii=False)[:5000])
+        return 0
+
     sent_any = False
     failed = 0
     last_error = ""
