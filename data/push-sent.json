@@ -6,52 +6,204 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
+    "players": [
+      {
+        "id": "09b7da0d-fa3e-4eea-bb71-104da3682b12",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796299710,
+        "last_active": 1796299710,
+        "notification_types": null,
+        "invalid_identifier": true
+      },
+      {
+        "id": "ee3d42b6-b53a-4fd3-9c5b-09f4d7964d31",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305056,
+        "last_active": 1796305056,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "4fca7f24-836e-427d-bbe4-e904eace13ec",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305081,
+        "last_active": 1796305081,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796305225,
+        "last_active": 1796305225,
+        "notification_types": null,
+        "invalid_identifier": true
+      },
+      {
+        "id": "2a9b44eb-ece8-49c0-87bc-ab22e7bcccf5",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305250,
+        "last_active": 1796305250,
+        "notification_types": null,
+        "invalid_identifier": true
+      },
+      {
+        "id": "bdda2602-dec5-4eba-b1f5-f1d9c5009515",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305284,
+        "last_active": 1796305284,
+        "notification_types": null,
+        "invalid_identifier": true
+      },
+      {
+        "id": "4428c65e-a3c7-4003-befb-a9cdfb813268",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305291,
+        "last_active": 1796305291,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "c527838d-c659-4e00-a70b-b12d5d958b06",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305318,
+        "last_active": 1796305318,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "8aaaa569-babc-4409-a19c-2dd78505581a",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305344,
+        "last_active": 1796305344,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "d826b78f-60df-429f-a8cc-c1207c8686b4",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305367,
+        "last_active": 1796305367,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "efad5811-9a34-4eff-9f69-09bfb4ba8ce2",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796305431,
+        "last_active": 1796305431,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "dab2dcd3-a2a1-415e-81d3-690aa79c106c",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796306483,
+        "last_active": 1796306483,
+        "notification_types": null,
+        "invalid_identifier": true
+      },
+      {
+        "id": "881e900a-c29c-41e3-9094-b1406dfa5581",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796307923,
+        "last_active": 1796307923,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "a1be0199-d5de-4579-8234-8d268ab88eb3",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796308053,
+        "last_active": 1796308054,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "47c924ed-5df5-4256-9671-5a2fd933d226",
+        "device_model": "Linux x86_64",
+        "language": "en",
+        "created_at": 1796308066,
+        "last_active": 1796308068,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "c87a1c23-7d43-4cb3-bc01-c2c4c0c74ac2",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796309547,
+        "last_active": 1796309547,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796309550,
+        "last_active": 1796364485,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "606f7624-3d0a-4d0b-8330-ebf2d07e83d2",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796366341,
+        "last_active": 1796366341,
+        "notification_types": null,
+        "invalid_identifier": false
+      },
+      {
+        "id": "5460386f-bc3c-4c9f-985b-6b3e580d269e",
+        "device_model": "Linux armv81",
+        "language": "ar",
+        "created_at": 1796366419,
+        "last_active": 1796366419,
+        "notification_types": null,
+        "invalid_identifier": false
+      }
+    ],
+    "target": {
+      "id": "5460386f-bc3c-4c9f-985b-6b3e580d269e",
+      "created_at": 1796366419,
+      "last_active": 1796366419
+    },
+    "send": {
+      "ok": true,
+      "id": "824f6db2-2d06-40e5-9907-8a61835a22b8",
+      "recipients": null,
+      "errors": null
+    },
     "notif": {
-      "id": "00879faf-20b8-4f44-9f31-388057cb404c",
-      "successful": 2,
-      "failed": 2,
+      "successful": 1,
+      "failed": 0,
       "errored": 0,
-      "converted": 0,
       "remaining": 0,
-      "queued_at": 1796364810,
-      "completed_at": 1796364811,
-      "send_after": 1796364810,
       "platform_delivery_stats": {
         "chrome_web_push": {
-          "failed": 2,
-          "successful": 2,
+          "successful": 1,
           "converted": 0,
           "received": 0,
+          "failed": 0,
           "errored": 0
         }
-      },
-      "errors": null,
-      "contents": {
-        "ar": "مبروك الموقع",
-        "en": "مبروك الموقع"
-      },
-      "headings": {
-        "ar": "حبيبااااي",
-        "en": "حبيبااااي"
       }
-    },
-    "history_error": "HTTPError: HTTP Error 404: Not Found",
-    "player": {
-      "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
-      "identifier": "https://fcm.googleapis.com/fcm/send/ex2VYcUmV",
-      "device_type": 5,
-      "device_os": "158",
-      "device_model": "Linux armv81",
-      "notification_types": null,
-      "invalid_identifier": false,
-      "session_count": 2,
-      "last_active": 1796364485,
-      "created_at": 1796309550,
-      "test_type": null,
-      "language": "ar",
-      "timezone": 0,
-      "sdk": "160900",
-      "tags": {}
     }
   }
 }
