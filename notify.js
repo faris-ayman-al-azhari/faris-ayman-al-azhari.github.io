@@ -192,8 +192,8 @@
     } else if (step === 'denied') {
       h4(EN ? 'Notifications are blocked by the browser' : 'الإشعارات مقفولة من المتصفح');
       p(EN ? 'The page cannot ask for permission again. The block is outside the site, in one of these two places:' : 'الصفحة مش قادرة تطلب السماح تاني، والقفل ده متسجل برّه الموقع. واحد من الاتنين دول هو السبب:');
-      box(EN ? '1) Chrome app notifications: Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow' : '1) إشعارات تطبيق كروم: الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح');
-      box(EN ? '2) Chrome settings: \u22ee \u2190 Settings \u2190 Site settings \u2190 Notifications \u2190 let sites ask' : '2) إعدادات كروم: \u22ee \u2190 الإعدادات \u2190 إعدادات المواقع \u2190 الإشعارات \u2190 «المواقع تقدر تسأل»');
+      box(EN ? '1) Chrome app notifications: Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow' : 'أ) إشعارات تطبيق كروم: الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح');
+      box(EN ? '2) Chrome settings: \u22ee \u2190 Settings \u2190 Site settings \u2190 Notifications \u2190 let sites ask' : 'ب) إعدادات كروم: \u22ee \u2190 الإعدادات \u2190 إعدادات المواقع \u2190 الإشعارات \u2190 «المواقع تقدر تسأل»');
       p(EN ? 'Clearing the site data does not undo this block, because it is stored in the browser or the phone, not on the site.' : 'مسح بيانات الموقع مش بيفك القفل ده، لأنه متسجل في المتصفح أو الموبايل مش في الموقع.', true);
       primary = el('button', 'fz-pwa-btn', EN ? 'Try again' : 'جرّب تاني'); primary.type = 'button';
       primary.addEventListener('click', function () {
@@ -479,7 +479,10 @@
     }
 
     function show(st) {
-      if (st && st.permission === 'denied') { showBlocked(); return; }
+      if (st && st.permission === 'denied') {
+        if (isInApp()) { showResult({ ok: false, step: 'inapp' }); return; }
+        showBlocked(); return;
+      }
       var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
       back.id = 'fzNotifyBack';
       var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
