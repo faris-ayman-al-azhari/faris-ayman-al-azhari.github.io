@@ -107,37 +107,6 @@ def main():
         print("ONESIGNAL_API_KEY is missing")
         return 1
 
-    if os.path.exists(os.path.join(ROOT, "data/os-diag.flag")):
-        diag = {}
-        NID = "00879faf-20b8-4f44-9f31-388057cb404c"
-        def get(u):
-            req = urllib.request.Request(u, headers={"Authorization": "Key " + api_key})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode("utf-8", "replace"))
-        try:
-            n = get("https://api.onesignal.com/notifications/" + NID + "?app_id=" + app_id)
-            diag["notif"] = {k: n.get(k) for k in ("id", "successful", "failed", "errored", "converted", "remaining", "queued_at", "completed_at", "send_after", "platform_delivery_stats", "errors", "contents", "headings")}
-        except Exception as e:
-            diag["notif_error"] = type(e).__name__ + ": " + str(e)[:300]
-        try:
-            h = get("https://api.onesignal.com/notifications/" + NID + "/history?app_id=" + app_id + "&limit=50")
-            ev = h.get("success") or h.get("events") or []
-            diag["history_count"] = len(ev)
-            diag["history"] = ev[:30]
-        except Exception as e:
-            diag["history_error"] = type(e).__name__ + ": " + str(e)[:300]
-        try:
-            p = get("https://api.onesignal.com/players/f880535f-13b7-49ac-8b27-05b7087a8b22?app_id=" + app_id)
-            diag["player"] = {k: p.get(k) for k in ("id", "identifier", "device_type", "device_os", "device_model", "notification_types", "invalid_identifier", "session_count", "last_active", "created_at", "test_type", "language", "timezone", "sdk", "tags")}
-            if isinstance(diag["player"].get("identifier"), str):
-                diag["player"]["identifier"] = diag["player"]["identifier"][:45]
-        except Exception as e:
-            diag["player_error"] = type(e).__name__ + ": " + str(e)[:300]
-        sent_log["diag"] = diag
-        save("data/push-sent.json", sent_log)
-        print("DIAG", json.dumps(diag, ensure_ascii=False)[:6000])
-        return 0
-
     sent_any = False
     failed = 0
     last_error = ""
