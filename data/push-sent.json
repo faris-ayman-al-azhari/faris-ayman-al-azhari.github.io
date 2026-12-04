@@ -6,246 +6,52 @@
   "last_attempt": "2026-12-03 16:08",
   "last_result": "sent",
   "diag": {
-    "players_count": 17,
-    "players": [
-      {
-        "id": "09b7da0d-fa3e-4eea-bb71-104da3682b12",
-        "device_model": "Linux armv81",
-        "device_os": "158",
-        "device_type": 5,
-        "last_active": 1796299710,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "ar",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/dSjIWrGWNaY:APA91bFd3ESYyJDocgLVSWm6P_MPSF0E9qEpC4wvyIaYhiZHTeMS1DVUToq31wMDHqD3-tEmqpWDPMYanVVbO92mN6FSbvNEQpEaeugf8ajFGA5OTGnANBIz1D6to7LVmDxDMPfvLBvF"
-      },
-      {
-        "id": "ee3d42b6-b53a-4fd3-9c5b-09f4d7964d31",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305056,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/dRmi2A8nvDw:APA91bEo27hm4fQyIVZyAgmshw44zk-3z26kURAUHsYevvSqgUVRMO9D4fZG50lAFsuGPOhuK_Q2gpsRq-LeBOAvpkAp5vuIolV87teZztQ_8FKDzY5ZMA5zCWLSYP8KkgqyULELiLNG"
-      },
-      {
-        "id": "4fca7f24-836e-427d-bbe4-e904eace13ec",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305081,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/d7iH-ka9gSQ:APA91bFX6DR5DGb64qlz8F4JVZ8Gx83HXS9QYQjRd9HnfJcqBBBjJzWx8qsgKyc1HzGfrbYm9-NBA1FxGh3Ba-nraSfX-YGl6gaIeHpg3T5yg_NV54OveGuY6kV4oLmA8KDoYNcDcqyP"
-      },
-      {
-        "id": "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f",
-        "device_model": "Linux armv81",
-        "device_os": "158",
-        "device_type": 5,
-        "last_active": 1796305225,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "ar",
-        "timezone": 0,
-        "invalid_identifier": true,
-        "identifier": null
-      },
-      {
-        "id": "2a9b44eb-ece8-49c0-87bc-ab22e7bcccf5",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305250,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": true,
-        "identifier": null
-      },
-      {
-        "id": "bdda2602-dec5-4eba-b1f5-f1d9c5009515",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305284,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": true,
-        "identifier": null
-      },
-      {
-        "id": "4428c65e-a3c7-4003-befb-a9cdfb813268",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305291,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/fH-6vljQNIc:APA91bFpklOabXZI658wfxKD6HxDhWtzjsN4BeDyID9zBYBHURnWHGou7xen0OblLtz_X8s_ZfWnEHxM_z266AsXoHLoUjYni4nqGLtRQVHPL0U1KHHaC7D1789KqlGk2La3ty1blAkQ"
-      },
-      {
-        "id": "c527838d-c659-4e00-a70b-b12d5d958b06",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305318,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/eG8LArNYzdI:APA91bFoFevDJ_qkkhyAnSkli-x8dGkNNf4uRI5s3nbZJ8pr09ACZ6JaqE14Lkashy50aeCs6cPvxS_0-Ir-5uesclT9efVCFRKb-P9mrksktoEwh3KMMTXB7CuxKmNbM67aen0LBn6w"
-      },
-      {
-        "id": "8aaaa569-babc-4409-a19c-2dd78505581a",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305344,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/cH6nworygN4:APA91bGZNZ62uLeNIeuxyIr-PcX1J6Bfu7dHcwxqFLHoID3yq0FKbqSQVpbZbrJv-0dVJlLMST9YGlgCpQieai4MCUtipPPMZNA-uqPVLr8pXa3l6fTqjVcfAer3iH_5pdoDwj21IBmy"
-      },
-      {
-        "id": "d826b78f-60df-429f-a8cc-c1207c8686b4",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305367,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/cinDmRBptsE:APA91bGh_-Dj5xA1nyUWfR1GtBvApTdBQa2ZcHZ4X9udAFSVWt4SguzELubGsFKc-cDFrBX4jThoDUn4bXaSpQv-At9MC2ydwgA6ObZgKWCXAT0OAoWBZc17X49g-a2fiygfdqJmXdbA"
-      },
-      {
-        "id": "efad5811-9a34-4eff-9f69-09bfb4ba8ce2",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796305431,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/fSksCObxPds:APA91bH_Teu3TS84AlE1c1BwaA8tzqaGqWS2fQUrg1cRo5sSlZg6D8jbOwmN_wF_83uu0jda3IkvlhaPM_FYgrqb6b9fzxARaQSngssaJt_MLUqlZSe2t1KAGzaNvUqmLh6mhfol_59I"
-      },
-      {
-        "id": "dab2dcd3-a2a1-415e-81d3-690aa79c106c",
-        "device_model": "Linux armv81",
-        "device_os": "158",
-        "device_type": 5,
-        "last_active": 1796306483,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "ar",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/cYyW4hjrsc4:APA91bGWB26aw94cls2hPRHle5gu5DK5GAQTAymhDY-XDLakcql70Du43N6xzWzg0YkYJ80VKjpqUXKweuXzr_k6WWK0_eiZKjrUHdIvMDoqQMCyEdx9zex-JFrvQVFYqiw0YSfpL6Cp"
-      },
-      {
-        "id": "881e900a-c29c-41e3-9094-b1406dfa5581",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796307923,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/dQCHp5lzjDc:APA91bHKjPj6CpdowghZrZPhz10Rhb8MagMWpXyGZTdZgK8H3oEO_FSW-YaYOLMxl3bpGOgEhFExoh1AE0vZWjj4VRo50DwS6PbKvlzFM8n0-ETfFHslbQnxKdL-2bqL_qzjiQhe0Hsx"
-      },
-      {
-        "id": "a1be0199-d5de-4579-8234-8d268ab88eb3",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796308054,
-        "notification_types": null,
-        "session_count": 1,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/ctd0GiTf6ag:APA91bGpUY9FZBUxZGTK5uJxWK1B75MtKSPPGOcRFd5-TyRM8ySPBmGaL1wH36sPRhivadT-qMNFNd-2aulOhrfKcVT_fsl7VFSM0eC0RA6_bVg2Dh13AzHRK9XHuWocOTC220SINUxq"
-      },
-      {
-        "id": "47c924ed-5df5-4256-9671-5a2fd933d226",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "device_type": 5,
-        "last_active": 1796308068,
-        "notification_types": null,
-        "session_count": 1,
-        "language": "en",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/cWU0-LouUzc:APA91bHzPx8ndYhQz7xhA6DeiA-eutIWcXqVrCbL9O7nWzdKtgmU3C6_2_AQyqnBpsXCQb5pzIlLPZf6akYv-AQOPkvPECGgk8aYxdYyA8eMCJvLJmJViM3Ju3DrT0xswNWf9pKtO4SV"
-      },
-      {
-        "id": "c87a1c23-7d43-4cb3-bc01-c2c4c0c74ac2",
-        "device_model": "Linux armv81",
-        "device_os": "158",
-        "device_type": 5,
-        "last_active": 1796309547,
-        "notification_types": null,
-        "session_count": 0,
-        "language": "ar",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/cgLMziF_USo:APA91bFIbpuVpU-6DKvmi69wktgjCRCz2pSQFbbt1bqsHHaMwOaK6xugJjeEIvCtoGL6uk46h7HlFgIuHSyu3D23sKVRqC23qJSy2cGhCv75I6Ln1uDmgL_2iyAAWLJziMJ0rR4kt_IO"
-      },
-      {
-        "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
-        "device_model": "Linux armv81",
-        "device_os": "158",
-        "device_type": 5,
-        "last_active": 1796364485,
-        "notification_types": null,
-        "session_count": 2,
-        "language": "ar",
-        "timezone": 0,
-        "invalid_identifier": false,
-        "identifier": "https://fcm.googleapis.com/fcm/send/ex2VYcUmV-k:APA91bE8z2RsS2A137v5Y3E9hG_theSPH8-FrdpuNDKMmVr44bUidIL47OhOOMv7BVji4CUH1zj4T-HmSBmcyBEViMwlzdRxd5AJ9rw57I8dxm2kw1yhWDUPAOcYZPoJyjVXnwOXtPf4"
-      }
-    ],
-    "targets": [
-      "09b7da0d-fa3e-4eea-bb71-104da3682b12",
-      "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f",
-      "dab2dcd3-a2a1-415e-81d3-690aa79c106c",
-      "c87a1c23-7d43-4cb3-bc01-c2c4c0c74ac2",
-      "f880535f-13b7-49ac-8b27-05b7087a8b22"
-    ],
-    "send": {
-      "ok": true,
+    "notif": {
       "id": "00879faf-20b8-4f44-9f31-388057cb404c",
-      "recipients": null,
-      "errors": {
-        "invalid_player_ids": [
-          "120d8ba5-dbc4-4bc6-8eed-1e0e8334224f"
-        ]
+      "successful": 2,
+      "failed": 2,
+      "errored": 0,
+      "converted": 0,
+      "remaining": 0,
+      "queued_at": 1796364810,
+      "completed_at": 1796364811,
+      "send_after": 1796364810,
+      "platform_delivery_stats": {
+        "chrome_web_push": {
+          "failed": 2,
+          "successful": 2,
+          "converted": 0,
+          "received": 0,
+          "errored": 0
+        }
+      },
+      "errors": null,
+      "contents": {
+        "ar": "مبروك الموقع",
+        "en": "مبروك الموقع"
+      },
+      "headings": {
+        "ar": "حبيبااااي",
+        "en": "حبيبااااي"
       }
+    },
+    "history_error": "HTTPError: HTTP Error 404: Not Found",
+    "player": {
+      "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
+      "identifier": "https://fcm.googleapis.com/fcm/send/ex2VYcUmV",
+      "device_type": 5,
+      "device_os": "158",
+      "device_model": "Linux armv81",
+      "notification_types": null,
+      "invalid_identifier": false,
+      "session_count": 2,
+      "last_active": 1796364485,
+      "created_at": 1796309550,
+      "test_type": null,
+      "language": "ar",
+      "timezone": 0,
+      "sdk": "160900",
+      "tags": {}
     }
   }
 }
