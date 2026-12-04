@@ -53,6 +53,13 @@
   }
 
   /* ---- فحص الاشتراك: بيعمل اللي يقدر عليه بنفسه، ولو وقف بيقول الخطوة الناقصة بالظبط ---- */
+  /* المتصفحات جوّه التطبيقات (فيسبوك/واتساب/إنستجرام) مبتشغّلش الإشعارات */
+  function isInApp() {
+    var ua = navigator.userAgent || '';
+    if (/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|MicroMessenger|Snapchat/i.test(ua)) return true;
+    if (/Android/i.test(ua) && /; wv\)/i.test(ua) && /Version\/\d/.test(ua)) return true;
+    return false;
+  }
   function vapidKey() {
     try { if (window.OneSignal && window.OneSignal.config && window.OneSignal.config.vapidPublicKey) return window.OneSignal.config.vapidPublicKey; } catch (e) {}
     return null;
@@ -90,7 +97,8 @@
       function done() { resolve(res); }
       if (!('Notification' in window) || !('serviceWorker' in navigator)) { res.step = 'unsupported'; done(); return; }
       if (Notification.permission === 'denied') { res.step = 'denied'; done(); return; }
-      var ask = (Notification.permission === 'granted') ? Promise.resolve('granted') : Notification.requestPermission();
+      if (Notification.permission !== 'granted') { res.step = 'permission'; done(); return; }
+      var ask = Promise.resolve('granted');
       ask.then(function (perm) {
         if (perm !== 'granted') { res.step = 'permission'; return; }
         return navigator.serviceWorker.getRegistrations().then(function (regs) {
@@ -132,6 +140,8 @@
   function showResult(res) {
     var old = document.getElementById('fzNotifyResult');
     if (old) old.remove();
+    var step = (res && res.step) || 'error';
+    var ok = !!(res && res.ok);
     var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
     back.id = 'fzNotifyResult';
     var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
@@ -140,68 +150,98 @@
     x.setAttribute('aria-label', EN ? 'Close' : 'إغلاق');
     x.addEventListener('click', function () { back.remove(); });
     sheet.appendChild(x);
-    var ok = !!(res && res.ok);
     var badge = el('div', '', ok ? '\u2713' : '!');
     badge.style.cssText = 'width:34px;height:34px;border-radius:50%;background:' + (ok ? '#1f4d3d' : '#8a3b2e') + ';color:#e6c97a;font:600 15px/34px "FzKufi","Noto Kufi Arabic",sans-serif;text-align:center;margin:2px 0 8px';
     sheet.appendChild(badge);
-    var title = el('h4', '', ok ? (EN ? 'Notifications are on' : 'الاشتراك شغال') : (EN ? 'One step left' : 'فاضل خطوة واحدة'));
-    title.style.cssText = 'margin:0 0 6px;font:600 17px/1.5 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
-    sheet.appendChild(title);
-    var body = el('p', '');
-    body.style.cssText = 'margin:0;font:400 15.5px/1.75 "FzAmiri","Amiri",serif;color:#17332a';
-    var box = null;
+
+    function h4(txt) {
+      var h = el('h4', '', txt);
+      h.style.cssText = 'margin:0 0 6px;font:600 17px/1.5 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+      sheet.appendChild(h);
+    }
+    function p(txt, small) {
+      var e = el('p', '', txt);
+      e.style.cssText = small
+        ? 'margin:8px 0 0;font:400 12.5px/1.7 "FzAmiri","Amiri",serif;color:#6b7d73'
+        : 'margin:0;font:400 15.5px/1.75 "FzAmiri","Amiri",serif;color:#17332a';
+      sheet.appendChild(e);
+    }
+    function box(txt) {
+      var b = el('div', '', txt);
+      b.style.cssText = 'margin-top:8px;padding:10px 12px;border:1px solid rgba(31,77,61,.18);border-radius:14px;background:rgba(255,255,255,.55);font:600 13px/1.7 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+      sheet.appendChild(b);
+    }
+
+    var actions = el('div', 'fz-pwa-actions');
+    actions.style.marginTop = '14px';
+    var primary = null, secondary = el('button', 'fz-pwa-later', EN ? 'Close' : 'اقفل'); secondary.type = 'button';
+    secondary.addEventListener('click', function () { back.remove(); });
+
     if (ok) {
-      body.textContent = EN ? 'The alert is on for this device. Anything new on the site will reach you here.' : 'التنبيه اتفعّل على الجهاز ده. أي جديد على الموقع هيوصلك إشعار عليه.';
+      h4(EN ? 'Notifications are on' : 'الاشتراك شغال');
+      p(EN ? 'The alert is on for this device. Anything new on the site will reach you here.' : 'التنبيه اتفعّل على الجهاز ده. أي جديد على الموقع هيوصلك إشعار عليه.');
+      primary = el('button', 'fz-pwa-btn', EN ? 'Done' : 'تمام'); primary.type = 'button';
+      primary.addEventListener('click', function () { back.remove(); });
+    } else if (step === 'inapp') {
+      h4(EN ? 'Open the site in Chrome' : 'افتح الموقع في كروم');
+      p(EN ? 'You opened this page inside another app. Notifications only work when the site is open in Chrome itself.' : 'انت فاتح الصفحة من جوّه تطبيق تاني. الإشعارات مش بتشتغل غير لما الموقع يتفتح في كروم نفسه.');
+      primary = el('a', 'fz-pwa-btn', EN ? 'Open in Chrome' : 'افتح في كروم');
+      primary.href = 'intent://faris-ayman-al-azhari.github.io/#Intent;scheme=https;package=com.android.chrome;end';
+      primary.style.textDecoration = 'none';
+      p(EN ? 'If nothing happens, open Chrome and type the site address.' : 'لو مفتحش، افتح كروم واكتب عنوان الموقع.', true);
+    } else if (step === 'denied') {
+      h4(EN ? 'Notifications are blocked by the browser' : 'الإشعارات مقفولة من المتصفح');
+      p(EN ? 'The page cannot ask for permission again. The block is outside the site, in one of these two places:' : 'الصفحة مش قادرة تطلب السماح تاني، والقفل ده متسجل برّه الموقع. واحد من الاتنين دول هو السبب:');
+      box(EN ? '1) Chrome app notifications: Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow' : '1) إشعارات تطبيق كروم: الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح');
+      box(EN ? '2) Chrome settings: \u22ee \u2190 Settings \u2190 Site settings \u2190 Notifications \u2190 let sites ask' : '2) إعدادات كروم: \u22ee \u2190 الإعدادات \u2190 إعدادات المواقع \u2190 الإشعارات \u2190 «المواقع تقدر تسأل»');
+      p(EN ? 'Clearing the site data does not undo this block, because it is stored in the browser or the phone, not on the site.' : 'مسح بيانات الموقع مش بيفك القفل ده، لأنه متسجل في المتصفح أو الموبايل مش في الموقع.', true);
+      primary = el('button', 'fz-pwa-btn', EN ? 'Try again' : 'جرّب تاني'); primary.type = 'button';
+      primary.addEventListener('click', function () {
+        back.remove();
+        attempt();
+      });
     } else {
       var map = {
-        denied: EN ? 'Notifications are still blocked for this site.' : 'الإشعارات لسه مقفولة للموقع ده.',
-        permission: EN ? 'The browser did not allow notifications.' : 'المتصفح مسمحش بالإشعارات.',
-        worker: EN ? 'The notification service in the browser is not running.' : 'خدمة الإشعارات في المتصفح مش شغالة.',
-        key: EN ? 'The sending key did not reach the browser.' : 'مفتاح الإرسال موصلش للمتصفح.',
+        permission: EN ? 'The browser did not allow notifications. Tap Try again and choose Allow when it asks.' : 'المتصفح مسمحش بالإشعارات. دوس «جرّب تاني» واختار «السماح» لما يسألك.',
+        worker: EN ? 'The notification service in the browser is not running. Close other tabs and reload the page.' : 'خدمة الإشعارات في المتصفح مش شغالة. اقفل التابات التانية وحدّث الصفحة.',
+        key: EN ? 'The sending key did not reach the browser. Reload the page and try again.' : 'مفتاح الإرسال موصلش للمتصفح. حدّث الصفحة وجرّب تاني.',
         subscribe: EN ? 'The browser refused the subscription.' : 'المتصفح رفض الاشتراك.',
         token: EN ? 'The browser subscribed but the sending token did not arrive. Notifications for the Chrome app itself are off in Android settings.' : 'المتصفح سجّل الاشتراك، بس توكن الإرسال مجاش: إشعارات تطبيق كروم نفسه مقفولة من إعدادات أندرويد.',
         unsupported: EN ? 'This browser does not support notifications.' : 'المتصفح ده مش بيدعم الإشعارات.',
-        error: EN ? 'Something stopped the check.' : 'حصل عائق في الفحص.'
+        error: EN ? 'Something stopped the check. Reload the page and try again.' : 'حصل عائق في الفحص. حدّث الصفحة وجرّب تاني.'
       };
-      body.textContent = map[(res && res.step) || 'error'] || map.error;
-      if (res && res.step === 'token') {
-        box = el('div');
-        box.style.cssText = 'margin-top:10px;padding:10px 12px;border:1px solid rgba(31,77,61,.18);border-radius:14px;background:rgba(255,255,255,.55);font:600 13px/1.7 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
-        box.textContent = EN ? 'Settings → Apps → Chrome → Notifications → Allow' : 'الإعدادات ← التطبيقات ← كروم ← الإشعارات ← السماح';
-      }
-      if (res && res.step === 'denied') {
-        box = el('div');
-        box.style.cssText = 'margin-top:10px;padding:10px 12px;border:1px solid rgba(31,77,61,.18);border-radius:14px;background:rgba(255,255,255,.55);font:600 13px/1.7 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
-        box.textContent = EN ? 'Open the site menu and choose the notifications item to see the four steps again.' : 'افتح قائمة الموقع واختار «اشتراك التنبيه» وهتشوف الخطوات الأربعة تاني.';
-      }
+      h4(EN ? 'One step left' : 'فاضل خطوة واحدة');
+      p(map[step] || map.error);
+      if (step === 'token') box(EN ? 'Settings \u2190 Apps \u2190 Chrome \u2190 Notifications \u2190 Allow' : 'الإعدادات \u2190 التطبيقات \u2190 كروم \u2190 الإشعارات \u2190 السماح');
+      primary = el('button', 'fz-pwa-btn', EN ? 'Try again' : 'جرّب تاني'); primary.type = 'button';
+      primary.addEventListener('click', function () { back.remove(); attempt(); });
     }
-    sheet.appendChild(body);
-    if (box) sheet.appendChild(box);
-    var act = el('div', 'fz-pwa-actions');
-    act.style.marginTop = '14px';
-    var again = el('button', 'fz-pwa-btn', ok ? (EN ? 'Done' : 'تمام') : (EN ? 'Try again' : 'جرّب تاني'));
-    again.type = 'button';
-    var close = el('button', 'fz-pwa-later', EN ? 'Close' : 'اقفل'); close.type = 'button';
-    close.addEventListener('click', function () { back.remove(); });
-    again.addEventListener('click', function () {
-      if (ok) { back.remove(); return; }
-      again.textContent = EN ? 'Checking\u2026' : 'بنتأكد\u2026';
-      selfTest().then(function (r) { back.remove(); if (r.ok) { toast(resultText(true)); } else { showResult(r); } });
-    });
-    act.appendChild(again); act.appendChild(close);
-    sheet.appendChild(act);
+
+    if (primary) actions.appendChild(primary);
+    actions.appendChild(secondary);
+    sheet.appendChild(actions);
     back.appendChild(sheet);
     document.body.appendChild(back);
   }
 
   /* محاولة اشتراك، ولو فشلت بنفحص ونقول السبب بدل رسالة مقفولة */
   function attempt() {
-    return subscribe().then(function (ok) {
-      if (ok) { toast(resultText(true)); return true; }
-      return selfTest().then(function (res) {
-        if (res.ok) { toast(resultText(true)); return true; }
-        showResult(res);
-        return false;
+    if (isInApp()) { showResult({ ok: false, step: 'inapp' }); return Promise.resolve(false); }
+    var perm = window.Notification ? Notification.permission : 'denied';
+    if (perm === 'denied') { showResult({ ok: false, step: 'denied' }); return Promise.resolve(false); }
+    var ask = null;
+    if (perm === 'default') {
+      try { ask = Notification.requestPermission(); } catch (e) { ask = null; }
+    }
+    return (ask ? ask : Promise.resolve('granted')).then(function (p) {
+      if (p !== 'granted') { showResult({ ok: false, step: 'permission' }); return false; }
+      return subscribe().then(function (ok) {
+        if (ok) { toast(resultText(true)); return true; }
+        return selfTest().then(function (res) {
+          if (res.ok) { toast(resultText(true)); return true; }
+          showResult(res);
+          return false;
+        });
       });
     });
   }
@@ -327,7 +367,11 @@
       if (sessionStorage.getItem(RETRY_KEY)) {
         sessionStorage.removeItem(RETRY_KEY);
         if (live && (!window.Notification || Notification.permission !== 'denied')) {
-          setTimeout(function () { if (subscribe) attempt(); }, 900);
+          setTimeout(function () {
+            var perm = window.Notification ? Notification.permission : 'denied';
+            if (perm === 'granted') { if (subscribe) attempt(); }
+            else if (perm === 'default') { show({ subscribed: false, permission: 'default' }); }
+          }, 900);
         }
       }
     } catch (e) {}
