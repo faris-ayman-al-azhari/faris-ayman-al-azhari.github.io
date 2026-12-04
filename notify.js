@@ -3,6 +3,7 @@
   var EN = (document.documentElement.getAttribute('lang') === 'en') || location.pathname.indexOf('/en/') === 0;
   var P = EN ? '/en' : '';
   var HIDE_KEY = 'fz-notify-hide-until';
+  var RETRY_KEY = 'fz-notify-retry';
   var force = /[?&]nb=1/.test(location.search);
   var supported = ('Notification' in window) && ('serviceWorker' in navigator);
   var subscribe = null;
@@ -17,58 +18,192 @@
     return 'desktop';
   }
 
-  /* نص بطاقة «التنبيهات مقفولة»: خطوتين قصيرتين لكل جهاز */
-  function blockedText(os, EN) {
+  /* خطوات «الإشعارات مقفولة»: شاشة لكل خطوة، وبنعتمد على إعدادات كروم الحقيقية */
+  function blockedSteps(os, EN) {
     if (EN) {
-      if (os === 'ios') return {
-        intro: 'On iPhone the site has to be on your Home Screen first. Two steps:',
-        steps: [
-          'In Safari tap Share, then "Add to Home Screen".',
-          'Open the site from that icon, then open the menu and choose the subscribe item.'
-        ],
-      figs: [{src: '/img/step-dots-en.png', f: 0.55, cap: 'the three dots', alt: 'Screenshot of the site with the three-dot button in the corner'}, {src: '/img/step-menu-en.png', f: 1, cap: 'the site menu: Notifications', alt: 'Screenshot of the open site menu with the Notifications item'}]
-      };
-      if (os === 'android') return {
-        intro: 'Notifications are switched off in your browser. Two steps:',
-        steps: [
-          'In the browser tap the icon next to the address and set Notifications to Allow.',
-          'Come back here, open the menu, and choose the subscribe item.'
-        ],
-      figs: [{src: '/img/step-dots-en.png', f: 0.55, cap: 'the three dots', alt: 'Screenshot of the site with the three-dot button in the corner'}, {src: '/img/step-menu-en.png', f: 1, cap: 'the site menu: Notifications', alt: 'Screenshot of the open site menu with the Notifications item'}]
-      };
-      return {
-        intro: 'Notifications are switched off in your browser. Two steps:',
-        steps: [
-          'Click the lock in the address bar and set Notifications to Allow.',
-          'Come back here, open the menu, and choose the subscribe item.'
-        ],
-      figs: [{src: '/img/step-dots-en.png', f: 0.55, cap: 'the three dots', alt: 'Screenshot of the site with the three-dot button in the corner'}, {src: '/img/step-menu-en.png', f: 1, cap: 'the site menu: Notifications', alt: 'Screenshot of the open site menu with the Notifications item'}]
-      };
+      if (os === 'ios') return [
+        { h: 'Notifications are off', t: 'You declined them once, so the browser blocked the site. Four small steps and it works again.', b: "Let's start", intro: true },
+        { h: 'Add the site to your Home Screen', t: 'In Safari tap Share, then "Add to Home Screen".' },
+        { h: 'Open it from the icon', t: 'Open the site from the new icon on your Home Screen, not from Safari.' },
+        { h: 'Allow notifications', t: 'Open the site menu and choose the notifications item, then tap Allow.' },
+        { h: 'Come back and subscribe', t: 'Tap the button below. The page refreshes itself and asks for permission straight away.', b: 'Refresh and subscribe', hint: 'If it is still blocked, the page shows these steps again.' }
+      ];
+      return [
+        { h: 'Notifications are off', t: 'You declined them once, so Chrome blocked the site. Four small steps and it works again.', b: "Let's start", intro: true },
+        { h: 'Open Chrome settings', t: 'In Chrome tap the three dots \u22ee at the top right, then "Settings".' },
+        { h: 'Site settings', t: 'Scroll a little in Settings until you find "Site settings" and tap it.' },
+        { h: 'Notifications, then Reset', t: 'Tap "Notifications". Your site will be in the blocked list; tap it and choose "Reset permissions".', hint: 'If you cannot find the site in that list, look under "All sites".' },
+        { h: 'Come back and subscribe', t: 'Come back to the site and tap the button below. The page refreshes itself and asks for permission straight away.', b: 'Refresh and subscribe', hint: 'If it is still blocked, the page shows these steps again.' }
+      ];
     }
-    if (os === 'ios') return {
-      intro: 'الإشعارات على الآيفون بتحتاج الموقع يكون على الشاشة الرئيسية الأول. خطوتين:',
-      steps: [
-        'من سفاري: زرار المشاركة، وبعدها «إضافة إلى الشاشة الرئيسية».',
-        'افتح الموقع من الأيقونة، وبعدها من قائمة الموقع اختار «اشتراك التنبيه».'
-      ],
-      figs: [{src: '/img/step-dots-ar.png', f: 0.55, cap: 'النقط الثلاثة', alt: 'صورة من الموقع فيها النقط الثلاثة في ركن الصفحة'}, {src: '/img/step-menu-ar.png', f: 1, cap: 'قائمة الموقع ← اشتراك التنبيه', alt: 'صورة من قائمة الموقع وفيها «اشتراك التنبيه»'}]
-    };
-    if (os === 'android') return {
-      intro: 'التنبيهات مقفولة من المتصفح. خطوتين وخلاص:',
-      steps: [
-        'من المتصفح: دوس على الأيقونة اللي جنب عنوان الموقع، وخلّي «الإشعارات» على «السماح».',
-        'ارجع للموقع، افتح قائمة الموقع، واختار «اشتراك التنبيه».'
-      ],
-      figs: [{src: '/img/step-dots-ar.png', f: 0.55, cap: 'النقط الثلاثة', alt: 'صورة من الموقع فيها النقط الثلاثة في ركن الصفحة'}, {src: '/img/step-menu-ar.png', f: 1, cap: 'قائمة الموقع ← اشتراك التنبيه', alt: 'صورة من قائمة الموقع وفيها «اشتراك التنبيه»'}]
-    };
-    return {
-      intro: 'التنبيهات مقفولة من المتصفح. خطوتين وخلاص:',
-      steps: [
-        'دوس على علامة القفل في شريط العنوان، وخلّي «الإشعارات» على «السماح».',
-        'ارجع للموقع، افتح قائمة الموقع، واختار «اشتراك التنبيه».'
-      ],
-      figs: [{src: '/img/step-dots-ar.png', f: 0.55, cap: 'النقط الثلاثة', alt: 'صورة من الموقع فيها النقط الثلاثة في ركن الصفحة'}, {src: '/img/step-menu-ar.png', f: 1, cap: 'قائمة الموقع ← اشتراك التنبيه', alt: 'صورة من قائمة الموقع وفيها «اشتراك التنبيه»'}]
-    };
+    if (os === 'ios') return [
+      { h: 'الإشعارات مقفولة', t: 'رفضت الإشعارات أول مرة، فالمتصفح قفل الموقع. مش مشكلة، 4 خطوات صغيرة وترجع تشترك.', b: 'يلا نبدأ', intro: true },
+      { h: 'ضيف الموقع للشاشة الرئيسية', t: 'من سفاري: زرار المشاركة، وبعدها «إضافة إلى الشاشة الرئيسية».' },
+      { h: 'افتحه من الأيقونة', t: 'افتح الموقع من الأيقونة الجديدة على الشاشة الرئيسية، مش من سفاري.' },
+      { h: 'اسمح بالإشعارات', t: 'افتح قائمة الموقع، اختار «اشتراك التنبيه»، ودوس «السماح».' },
+      { h: 'ارجع واشترك', t: 'ارجع للموقع، ودوس الزرار تحت. الصفحة هتحدّث لوحدها، وبعد التحديث هيسألك على السماح على طول.', b: 'رجعت، حدّث الصفحة واشترك', hint: 'بعد التحديث لو لسه مقفولة، الصفحة هتوريك الخطوات تاني من الأول.' }
+    ];
+    return [
+      { h: 'الإشعارات مقفولة', t: 'رفضت الإشعارات أول مرة، فكروم قفلها للموقع ده. مش مشكلة، بنفكّها في 4 خطوات صغيرة وترجع تشترك.', b: 'يلا نبدأ', intro: true },
+      { h: 'افتح إعدادات كروم', t: 'من كروم، دوس على النقط الثلاثة \u22ee اللي فوق على اليمين، وبعدها اختار «الإعدادات».' },
+      { h: 'إعدادات المواقع', t: 'انزل شوية في الإعدادات لحد ما تلاقي «إعدادات المواقع»، ودوس عليها.' },
+      { h: 'الإشعارات \u2190 إعادة ضبط', t: 'دوس على «الإشعارات». هتلاقي الموقع في قايمة المواقع المرفوضة، دوس عليه واختار «إعادة ضبط».', hint: 'لو مش لاقي الموقع في القايمة، دوّر عليه تحت «كل المواقع».' },
+      { h: 'ارجع واشترك', t: 'ارجع للموقع، ودوس الزرار تحت. الصفحة هتحدّث لوحدها، وبعد التحديث هيسألك على السماح على طول.', b: 'رجعت، حدّث الصفحة واشترك', hint: 'بعد التحديث لو لسه مقفولة، الصفحة هتوريك الخطوات تاني من الأول.' }
+    ];
+  }
+
+  /* ---- فحص الاشتراك: بيعمل اللي يقدر عليه بنفسه، ولو وقف بيقول الخطوة الناقصة بالظبط ---- */
+  function vapidKey() {
+    try { if (window.OneSignal && window.OneSignal.config && window.OneSignal.config.vapidPublicKey) return window.OneSignal.config.vapidPublicKey; } catch (e) {}
+    return null;
+  }
+  function b64ToBytes(v) {
+    var pad = '===='.slice(0, (4 - v.length % 4) % 4);
+    var b = atob((v + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
+    return out;
+  }
+  function osToken() {
+    try { var p = window.OneSignal && window.OneSignal.User && window.OneSignal.User.PushSubscription; return (p && p.token) || null; } catch (e) { return null; }
+  }
+  function waitToken(ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function poll() {
+        if (osToken()) { resolve(true); return; }
+        if (Date.now() - t0 > ms) { resolve(false); return; }
+        setTimeout(poll, 500);
+      })();
+    });
+  }
+  function optIn() {
+    try {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function (OS) { try { OS.User.PushSubscription.optIn(); } catch (e) {} });
+    } catch (e) {}
+  }
+
+  function selfTest() {
+    return new Promise(function (resolve) {
+      var res = { ok: false, step: '' };
+      function done() { resolve(res); }
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) { res.step = 'unsupported'; done(); return; }
+      if (Notification.permission === 'denied') { res.step = 'denied'; done(); return; }
+      var ask = (Notification.permission === 'granted') ? Promise.resolve('granted') : Notification.requestPermission();
+      ask.then(function (perm) {
+        if (perm !== 'granted') { res.step = 'permission'; return; }
+        return navigator.serviceWorker.getRegistrations().then(function (regs) {
+          var jobs = [];
+          for (var i = 0; i < regs.length; i++) {
+            (function (r) {
+              if (r.scope === location.origin + '/' && r.active && r.active.scriptURL.indexOf('/sw.js') === -1) jobs.push(r.unregister().catch(function () {}));
+            })(regs[i]);
+          }
+          return Promise.all(jobs);
+        }).then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function (reg) {
+          if (!reg || !reg.pushManager) { res.step = 'worker'; return; }
+          return reg.pushManager.getSubscription().then(function (sub) {
+            if (sub) return sub;
+            var key = vapidKey();
+            if (!key) { res.step = 'key'; return null; }
+            return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }).catch(function (e) {
+              res.step = 'subscribe'; res.detail = String((e && e.name) || e); return null;
+            });
+          }).then(function (sub2) {
+            if (res.step) return;
+            if (!sub2) { res.step = 'subscribe'; return; }
+            return waitToken(10000).then(function (ok) {
+              if (ok) { res.ok = true; return; }
+              optIn();
+              return waitToken(8000).then(function (ok2) { if (ok2) { res.ok = true; } else { res.step = 'token'; } });
+            });
+          });
+        });
+      }).catch(function (e) {
+        if (!res.step) { res.step = 'error'; res.detail = String((e && e.name) || e); }
+      }).then(done);
+    });
+  }
+
+  /* بطاقة نتيجة الفحص: نجاح، أو الخطوة الناقصة بالظبط (من غير رسالة خطأ جافة) */
+  function showResult(res) {
+    var old = document.getElementById('fzNotifyResult');
+    if (old) old.remove();
+    var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
+    back.id = 'fzNotifyResult';
+    var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
+    sheet.style.background = '#f4efe4';
+    var x = el('button', 'fz-pwa-close', '\u2715'); x.type = 'button';
+    x.setAttribute('aria-label', EN ? 'Close' : 'إغلاق');
+    x.addEventListener('click', function () { back.remove(); });
+    sheet.appendChild(x);
+    var ok = !!(res && res.ok);
+    var badge = el('div', '', ok ? '\u2713' : '!');
+    badge.style.cssText = 'width:34px;height:34px;border-radius:50%;background:' + (ok ? '#1f4d3d' : '#8a3b2e') + ';color:#e6c97a;font:600 15px/34px "FzKufi","Noto Kufi Arabic",sans-serif;text-align:center;margin:2px 0 8px';
+    sheet.appendChild(badge);
+    var title = el('h4', '', ok ? (EN ? 'Notifications are on' : 'الاشتراك شغال') : (EN ? 'One step left' : 'فاضل خطوة واحدة'));
+    title.style.cssText = 'margin:0 0 6px;font:600 17px/1.5 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+    sheet.appendChild(title);
+    var body = el('p', '');
+    body.style.cssText = 'margin:0;font:400 15.5px/1.75 "FzAmiri","Amiri",serif;color:#17332a';
+    var box = null;
+    if (ok) {
+      body.textContent = EN ? 'The alert is on for this device. Anything new on the site will reach you here.' : 'التنبيه اتفعّل على الجهاز ده. أي جديد على الموقع هيوصلك إشعار عليه.';
+    } else {
+      var map = {
+        denied: EN ? 'Notifications are still blocked for this site.' : 'الإشعارات لسه مقفولة للموقع ده.',
+        permission: EN ? 'The browser did not allow notifications.' : 'المتصفح مسمحش بالإشعارات.',
+        worker: EN ? 'The notification service in the browser is not running.' : 'خدمة الإشعارات في المتصفح مش شغالة.',
+        key: EN ? 'The sending key did not reach the browser.' : 'مفتاح الإرسال موصلش للمتصفح.',
+        subscribe: EN ? 'The browser refused the subscription.' : 'المتصفح رفض الاشتراك.',
+        token: EN ? 'The browser subscribed but the sending token did not arrive. Notifications for the Chrome app itself are off in Android settings.' : 'المتصفح سجّل الاشتراك، بس توكن الإرسال مجاش: إشعارات تطبيق كروم نفسه مقفولة من إعدادات أندرويد.',
+        unsupported: EN ? 'This browser does not support notifications.' : 'المتصفح ده مش بيدعم الإشعارات.',
+        error: EN ? 'Something stopped the check.' : 'حصل عائق في الفحص.'
+      };
+      body.textContent = map[(res && res.step) || 'error'] || map.error;
+      if (res && res.step === 'token') {
+        box = el('div');
+        box.style.cssText = 'margin-top:10px;padding:10px 12px;border:1px solid rgba(31,77,61,.18);border-radius:14px;background:rgba(255,255,255,.55);font:600 13px/1.7 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+        box.textContent = EN ? 'Settings → Apps → Chrome → Notifications → Allow' : 'الإعدادات ← التطبيقات ← كروم ← الإشعارات ← السماح';
+      }
+      if (res && res.step === 'denied') {
+        box = el('div');
+        box.style.cssText = 'margin-top:10px;padding:10px 12px;border:1px solid rgba(31,77,61,.18);border-radius:14px;background:rgba(255,255,255,.55);font:600 13px/1.7 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+        box.textContent = EN ? 'Open the site menu and choose the notifications item to see the four steps again.' : 'افتح قائمة الموقع واختار «اشتراك التنبيه» وهتشوف الخطوات الأربعة تاني.';
+      }
+    }
+    sheet.appendChild(body);
+    if (box) sheet.appendChild(box);
+    var act = el('div', 'fz-pwa-actions');
+    act.style.marginTop = '14px';
+    var again = el('button', 'fz-pwa-btn', ok ? (EN ? 'Done' : 'تمام') : (EN ? 'Try again' : 'جرّب تاني'));
+    again.type = 'button';
+    var close = el('button', 'fz-pwa-later', EN ? 'Close' : 'اقفل'); close.type = 'button';
+    close.addEventListener('click', function () { back.remove(); });
+    again.addEventListener('click', function () {
+      if (ok) { back.remove(); return; }
+      again.textContent = EN ? 'Checking\u2026' : 'بنتأكد\u2026';
+      selfTest().then(function (r) { back.remove(); if (r.ok) { toast(resultText(true)); } else { showResult(r); } });
+    });
+    act.appendChild(again); act.appendChild(close);
+    sheet.appendChild(act);
+    back.appendChild(sheet);
+    document.body.appendChild(back);
+  }
+
+  /* محاولة اشتراك، ولو فشلت بنفحص ونقول السبب بدل رسالة مقفولة */
+  function attempt() {
+    return subscribe().then(function (ok) {
+      if (ok) { toast(resultText(true)); return true; }
+      return selfTest().then(function (res) {
+        if (res.ok) { toast(resultText(true)); return true; }
+        showResult(res);
+        return false;
+      });
+    });
   }
 
   /* توست قصير تحت: بيستخدم لنص «التنبيهات مش مفعّلة» ولنتيجة الضغط على «فعّل التنبيه» */
@@ -85,19 +220,20 @@
   }
 
 
-  function showNote() {
-    var src = document.querySelector('.fz-note');
-    toast((src && src.textContent.trim()) || (EN ? "Notifications aren't live on the site yet." : 'التنبيهات لسه مش مفعّلة على الموقع.'));
-  }
-
   function resultText(ok) {
     if (ok) return EN ? 'Notifications are on \u2713' : 'تم تفعيل التنبيه \u2713';
     return EN ? "Couldn't switch it on. Reload the page and try once more." : 'مش عارفين نفعّل التنبيه. حدّث الصفحة وجرّب تاني.';
   }
 
+  /* لو حد دوس قبل ما الإعدادات توصل، بنستنى لحظة بدل ما نطلّع له رسالة مقفولة */
   window.fzNotifySubscribe = function () {
-    if (!subscribe) { showNote(); return false; }
-    subscribe().then(function (ok) { toast(resultText(ok)); });
+    if (subscribe) { attempt(); return true; }
+    var tries = 0;
+    (function wait() {
+      if (subscribe) { attempt(); return; }
+      if (++tries > 12) { toast(EN ? 'Reload the page and try once more.' : 'حدّث الصفحة وجرّب تاني.'); return; }
+      setTimeout(wait, 400);
+    })();
     return true;
   };
 
@@ -185,6 +321,17 @@
       };
     }
 
+    /* بعد «إعادة ضبط» الأذونات، المتصفح بيفضل فاكر الحالة القديمة لحد ما الصفحة تتحدّث،
+       فزرار آخر خطوة بيعمل تحديث، وبعد التحديث بنكمّل الاشتراك لوحده */
+    try {
+      if (sessionStorage.getItem(RETRY_KEY)) {
+        sessionStorage.removeItem(RETRY_KEY);
+        if (live && (!window.Notification || Notification.permission !== 'denied')) {
+          setTimeout(function () { if (subscribe) attempt(); }, 900);
+        }
+      }
+    } catch (e) {}
+
     if (b.show === false) return;
     if (!force && !live) return;
     if (!force && !supported) return;
@@ -220,8 +367,75 @@
       });
     }
 
+    /* بطاقة «الإشعارات مقفولة»: شاشة لكل خطوة */
+    function showBlocked() {
+      var steps = blockedSteps(platform(), EN);
+      var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
+      back.id = 'fzNotifyBack';
+      var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
+      sheet.id = 'fzNotify';
+      var x = el('button', 'fz-pwa-close', '\u2715'); x.type = 'button';
+      x.setAttribute('aria-label', EN ? 'Close' : '\u0625\u063a\u0644\u0627\u0642');
+      function hide() { back.remove(); sheet.remove(); localStorage.setItem(HIDE_KEY, String(Date.now() + 24 * 3600 * 1000)); }
+      x.addEventListener('click', hide);
+      sheet.appendChild(x);
+      var body = el('div');
+      sheet.appendChild(body);
+      var act = el('div', 'fz-pwa-actions');
+      act.style.marginTop = '14px';
+      var next = el('button', 'fz-pwa-btn'); next.type = 'button';
+      var prev = el('button', 'fz-pwa-later', EN ? 'Back' : '\u0627\u0644\u0633\u0627\u0628\u0642'); prev.type = 'button';
+      act.appendChild(next); act.appendChild(prev);
+      sheet.appendChild(act);
+      var i = 0;
+      function render() {
+        var st2 = steps[i];
+        body.innerHTML = '';
+        body.style.paddingTop = '6px';
+        var badge = el('div', '', st2.intro ? '\u{1F514}' : String(i));
+        badge.style.cssText = 'width:34px;height:34px;border-radius:50%;background:#1f4d3d;color:#e6c97a;font:600 15px/34px "FzKufi","Noto Kufi Arabic",sans-serif;text-align:center;margin:2px 0 8px';
+        body.appendChild(badge);
+        if (!st2.intro) {
+          var cnt = el('div', '', (EN ? 'Step ' : '\u062e\u0637\u0648\u0629 ') + i + (EN ? ' of ' : ' \u0645\u0646 ') + (steps.length - 1));
+          cnt.style.cssText = 'font:600 11.5px/1.4 "FzKufi","Noto Kufi Arabic",sans-serif;color:#6b7d73;margin-bottom:2px';
+          body.appendChild(cnt);
+        }
+        var h = el('h4', '', st2.h);
+        h.style.cssText = 'margin:0 0 6px;font:600 17px/1.5 "FzKufi","Noto Kufi Arabic",sans-serif;color:#17332a';
+        body.appendChild(h);
+        var p = el('p', '', st2.t);
+        p.style.cssText = 'margin:0;font:400 15.5px/1.75 "FzAmiri","Amiri",serif;color:#17332a';
+        body.appendChild(p);
+        if (st2.hint) {
+          var hint = el('p', '', st2.hint);
+          hint.style.cssText = 'margin:8px 0 0;font:400 12.5px/1.6 "FzAmiri","Amiri",serif;color:#6b7d73';
+          body.appendChild(hint);
+        }
+        var dots = el('div');
+        dots.style.cssText = 'display:flex;gap:6px;align-items:center;justify-content:center;margin-top:14px';
+        for (var d = 0; d < steps.length - 1; d++) {
+          var dot = el('span');
+          dot.style.cssText = 'display:block;width:7px;height:7px;border-radius:50%;background:' + ((!st2.intro && d <= i - 1) ? '#1f4d3d' : 'rgba(31,77,61,.22)');
+          dots.appendChild(dot);
+        }
+        body.appendChild(dots);
+        next.textContent = st2.b || (EN ? 'Next' : '\u0627\u0644\u062a\u0627\u0644\u064a');
+        prev.style.visibility = st2.intro ? 'hidden' : 'visible';
+      }
+      next.addEventListener('click', function () {
+        if (i < steps.length - 1) { i++; render(); return; }
+        try { sessionStorage.setItem(RETRY_KEY, '1'); } catch (e) {}
+        location.reload();
+      });
+      prev.addEventListener('click', function () { if (i > 0) { i--; render(); } });
+      render();
+      back.appendChild(sheet);
+      document.body.appendChild(back);
+      window.__fzNotifyShown = true;
+    }
+
     function show(st) {
-      var blocked = !!(st && st.permission === 'denied');
+      if (st && st.permission === 'denied') { showBlocked(); return; }
       var back = el('div', 'fz-notify-back' + (EN ? ' fz-notify-ltr' : ''));
       back.id = 'fzNotifyBack';
       var sheet = el('div', 'fz-pwa-sheet' + (EN ? ' fz-notify-ltr' : ''));
@@ -232,47 +446,16 @@
       x.addEventListener('click', hide);
       sheet.appendChild(x);
       sheet.appendChild(el('h4', '', t(b, 'title', EN ? 'Want to hear about new posts?' : 'عايز يوصلك الجديد؟')));
-      if (blocked) {
-        var os = platform();
-        var tx = blockedText(os, EN);
-        sheet.appendChild(el('p', '', tx.intro));
-        var ol = document.createElement('ol');
-        ol.className = 'fz-perm-steps';
-        for (var si = 0; si < tx.steps.length; si++) {
-          var li = el('li');
-          li.appendChild(el('span', 'fz-perm-n', String(si + 1)));
-          li.appendChild(el('span', 'fz-perm-t', tx.steps[si]));
-          ol.appendChild(li);
-        }
-        sheet.appendChild(ol);
-        var figs = tx.figs || [];
-        if (figs.length) {
-          var fw = el('div', 'fz-perm-figs');
-          for (var fi = 0; fi < figs.length; fi++) {
-            var fg = el('div', 'fz-perm-fig');
-            var im = document.createElement('img');
-            im.src = figs[fi].src; im.alt = figs[fi].alt || ''; im.loading = 'lazy'; im.decoding = 'async';
-            if (figs[fi].f) fg.style.flex = String(figs[fi].f);
-            fg.appendChild(im);
-            fg.appendChild(el('span', 'fz-perm-cap', figs[fi].cap));
-            fw.appendChild(fg);
-          }
-          sheet.appendChild(fw);
-          sheet.appendChild(el('p', 'fz-perm-ill', EN ? 'Screenshots from the site itself.' : 'الصور من صفحة الموقع نفسه.'));
-        }
-      } else {
-        sheet.appendChild(el('p', '', t(b, 'body', EN ? 'Turn on notifications and you will get an alert on your device when a new video or post goes up.' : 'اشترك في التنبيه وهتلاقي إشعار على جهازك أول ما ينزل فيديو أو مقال جديد على الموقع.')));
-      }
+      sheet.appendChild(el('p', '', t(b, 'body', EN ? 'Turn on notifications and you will get an alert on your device when a new video or post goes up.' : '\u0627\u0634\u062a\u0631\u0643 \u0641\u064a \u0627\u0644\u062a\u0646\u0628\u064a\u0647 \u0648\u0647\u062a\u0644\u0627\u0642\u064a \u0625\u0634\u0639\u0627\u0631 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0623\u0648\u0644 \u0645\u0627 \u064a\u0646\u0632\u0644 \u0641\u064a\u062f\u064a\u0648 \u0623\u0648 \u0645\u0642\u0627\u0644 \u062c\u062f\u064a\u062f \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639.')));
       var act = el('div', 'fz-pwa-actions');
-      var btn = el('button', 'fz-pwa-btn', blocked ? (EN ? 'Got it' : 'تمام') : t(b, 'button', EN ? 'Turn on notifications' : 'فعّل التنبيه')); btn.type = 'button';
+      var btn = el('button', 'fz-pwa-btn', t(b, 'button', EN ? 'Turn on notifications' : 'فعّل التنبيه')); btn.type = 'button';
       var later = el('button', 'fz-pwa-later', t(b, 'later', EN ? 'Not now' : 'مش دلوقتي')); later.type = 'button';
       later.addEventListener('click', hide);
       btn.addEventListener('click', function () {
-        if (blocked) { hide(); return; }
-        if (!subscribe) return;
+        if (!subscribe) { window.fzNotifySubscribe(); return; }
         back.remove();
         sheet.remove();
-        subscribe().then(function (ok) { toast(resultText(ok)); });
+        attempt();
       });
       act.appendChild(btn); act.appendChild(later);
       sheet.appendChild(act);
