@@ -24,11 +24,6 @@ API = "https://api.onesignal.com/notifications"
 DRY = "--dry-run" in sys.argv
 CAIRO = timezone(timedelta(hours=2))
 
-if os.path.exists(os.path.join(ROOT, "data", "_diag.on")):
-    import runpy
-    runpy.run_path(os.path.join(ROOT, "scripts", "os_diag.py"), run_name="__main__")
-    sys.exit(0)
-
 
 def load(path, default=None):
     p = os.path.join(ROOT, path)
