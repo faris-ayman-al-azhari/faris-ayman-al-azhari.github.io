@@ -288,7 +288,7 @@
   }
 
   /* توست قصير تحت: بيستخدم لنص «التنبيهات مش مفعّلة» ولنتيجة الضغط على «فعّل التنبيه» */
-  function toast(msg) {
+  function toast(msg, hold) {
     var old = document.getElementById('fzNoteToast');
     if (old) old.remove();
     var box = document.createElement('div');
@@ -297,7 +297,7 @@
     box.setAttribute('role', 'status');
     box.textContent = msg;
     document.body.appendChild(box);
-    setTimeout(function () { if (box.parentNode) box.remove(); }, 4200);
+    setTimeout(function () { if (box.parentNode) box.remove(); }, hold || 4200);
   }
 
 
@@ -365,7 +365,7 @@
                 resolve(true);
                 return;
               }
-              if (++tries > 34) {
+              if (++tries > 50) {
                 try {
                   if (!sessionStorage.getItem('fz-notify-repair')) {
                     sessionStorage.setItem('fz-notify-repair', '1');
