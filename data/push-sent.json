@@ -9,8 +9,20 @@
   "last_attempt": "2026-12-04 14:38",
   "last_result": "sent",
   "diag": {
-    "count": 19,
+    "count": 20,
     "newest": [
+      {
+        "id": "f25eb7c0-846e-491f-a6b6-7c66bc3fcf22",
+        "device_model": "Win32",
+        "device_os": "161",
+        "language": "ar",
+        "created_at": 1796457188,
+        "last_active": 1796457188,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 0,
+        "timezone": 0
+      },
       {
         "id": "5460386f-bc3c-4c9f-985b-6b3e580d269e",
         "device_model": "Linux armv81",
@@ -138,18 +150,6 @@
         "language": "en",
         "created_at": 1796305344,
         "last_active": 1796305344,
-        "notification_types": null,
-        "invalid_identifier": false,
-        "session_count": 0,
-        "timezone": 0
-      },
-      {
-        "id": "c527838d-c659-4e00-a70b-b12d5d958b06",
-        "device_model": "Linux x86_64",
-        "device_os": "157",
-        "language": "en",
-        "created_at": 1796305318,
-        "last_active": 1796305318,
         "notification_types": null,
         "invalid_identifier": false,
         "session_count": 0,
