@@ -274,7 +274,7 @@
     }
     return (ask ? ask : Promise.resolve('granted')).then(function (p) {
       if (p !== 'granted') { showResult({ ok: false, step: 'permission' }); return false; }
-      toast(EN ? 'Turning the alert on… one moment' : 'بنجهّز التنبيه… لحطة');
+      toast(EN ? 'Turning the alert on… one moment' : 'بنجهّز التنبيه… لحطة', 30000);
       return subscribe().then(function (ok) {
         if (ok) { toast(resultText(true)); return true; }
         return selfTest().then(function (res) {
