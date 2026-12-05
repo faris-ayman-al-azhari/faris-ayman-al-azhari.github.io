@@ -250,6 +250,20 @@
   }
 
   /* محاولة اشتراك، ولو فشلت بنفحص ونقول السبب بدل رسالة مقفولة */
+  /* التفعيل بيكمّل في الخلفية أحياناً بعد ما البطاقة تظهر: بنشيل البطاقة ونقول تم */
+  function watchLate() {
+    var t0 = Date.now();
+    (function poll() {
+      if (osToken()) {
+        var c = document.getElementById('fzNotifyResult'); if (c) c.remove();
+        toast(resultText(true));
+        return;
+      }
+      if (Date.now() - t0 > 90000) return;
+      setTimeout(poll, 2000);
+    })();
+  }
+
   function attempt() {
     if (isInApp()) { showResult({ ok: false, step: 'inapp' }); return Promise.resolve(false); }
     var perm = window.Notification ? Notification.permission : 'denied';
@@ -260,10 +274,12 @@
     }
     return (ask ? ask : Promise.resolve('granted')).then(function (p) {
       if (p !== 'granted') { showResult({ ok: false, step: 'permission' }); return false; }
+      toast(EN ? 'Turning the alert on… one moment' : 'بنجهّز التنبيه… لحطة');
       return subscribe().then(function (ok) {
         if (ok) { toast(resultText(true)); return true; }
         return selfTest().then(function (res) {
           if (res.ok) { toast(resultText(true)); return true; }
+          watchLate();
           showResult(res);
           return false;
         });
@@ -334,9 +350,7 @@
                 (function (r) {
                   var foreign = r.scope === location.origin + '/' && r.active && r.active.scriptURL.indexOf('/sw.js') === -1;
                   if (foreign) { jobs.push(r.unregister().catch(function () {})); return; }
-                  jobs.push(r.pushManager.getSubscription().then(function (sub) {
-                    if (sub && !pushReady(OS)) return sub.unsubscribe().catch(function () {});
-                  }).catch(function () {}));
+                  /* مش بنلغي اشتراك موجود: الإلغاء بيكسر اشتراك شغال */
                 })(regs[i]);
               }
               return Promise.all(jobs);
@@ -351,7 +365,7 @@
                 resolve(true);
                 return;
               }
-              if (++tries > 8) {
+              if (++tries > 34) {
                 try {
                   if (!sessionStorage.getItem('fz-notify-repair')) {
                     sessionStorage.setItem('fz-notify-repair', '1');
