@@ -287,7 +287,7 @@ def main():
         md = f"فيديو: {title}" + (" — " + desc[:140] if desc else " — من موقع فارس أيمن الأزهري، توعية دينية.")
         ld = {"@context":"https://schema.org","@type":"VideoObject","name":title,"thumbnailUrl":purl,
               "contentUrl":vurl,"inLanguage":"ar","author":{"@type":"Person","name":SUFFIX,"url":SITE+"/"}}
-        if desc: ld["description"] = desc
+        ld["description"] = desc or md
         ud = upload_date(vrel)
         if ud: ld["uploadDate"] = ud
         b = f'    <h2 class="vp-title">{video_title_html(title, v)}</h2>\n'
