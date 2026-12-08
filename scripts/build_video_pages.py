@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Builds one static page per video, post and photo, plus sitemap.xml.
 # All page text comes verbatim from data/*.json written by the owner; nothing is invented.
-import json, os, re, subprocess, html
+import json, os, re, struct, subprocess, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://faris-ayman-al-azhari.github.io"
@@ -58,6 +58,38 @@ def upload_date(path):
                            capture_output=True, text=True, cwd=ROOT).stdout.strip()
         return o[:10] if o else None
     except Exception: return None
+def video_duration_iso(path):
+    """ISO 8601 duration read from the MP4's own mvhd box; None when it can't be read."""
+    try:
+        with open(path, "rb") as f: data = f.read()
+    except OSError: return None
+    def atoms(buf, off, end):
+        while off + 8 <= end:
+            size = struct.unpack(">I", buf[off:off+4])[0]
+            typ = buf[off+4:off+8]
+            hdr = 8
+            if size == 1:
+                size = struct.unpack(">Q", buf[off+8:off+16])[0]; hdr = 16
+            elif size == 0: size = end - off
+            if size < hdr: return
+            yield typ, off + hdr, off + size
+            off += size
+    def walk(off, end):
+        for typ, bs, be in atoms(data, off, end):
+            if typ == b"mvhd":
+                if data[bs] == 1: ts, d = struct.unpack(">IQ", data[bs+20:bs+32])
+                else: ts, d = struct.unpack(">II", data[bs+12:bs+20])
+                return d / ts if ts else None
+            if typ in (b"moov", b"trak"):
+                r = walk(bs, be)
+                if r: return r
+        return None
+    try: secs = walk(0, len(data))
+    except Exception: return None
+    if not secs: return None
+    secs = round(secs, 3)
+    if secs == int(secs): return "PT%dS" % int(secs)
+    return "PT" + ("%.3f" % secs).rstrip("0").rstrip(".") + "S"
 def uniq(slug, seen):
     base, n = slug, 2
     while slug in seen: slug = f"{base}-{n}"; n += 1
@@ -290,6 +322,8 @@ def main():
         ld["description"] = desc or md
         ud = upload_date(vrel)
         if ud: ld["uploadDate"] = ud
+        dur = video_duration_iso(os.path.join(ROOT, vrel))
+        if dur: ld["duration"] = dur
         b = f'    <h2 class="vp-title">{video_title_html(title, v)}</h2>\n'
         b += f'    <video class="vp-video" controls playsinline preload="metadata" poster="{purl}" src="{vurl}"></video>\n'
         if desc: b += f'    <p class="vp-text">{linkify(desc)}</p>\n'
