@@ -381,6 +381,7 @@ def main():
         has_words = bool(re.search(r"\w", cap))
         alt = cap if has_words else "صورة من موقع فارس أيمن الأزهري"
         title = cap.split("\n")[0][:60] if has_words else "صورة"
+        ptitle = (ph.get("title") or "").strip() or title
         iurl = f"{SITE}/{img}"; url = f"{SITE}/photos/{s}.html"
         md = cap[:150] if has_words else "صورة من موقع فارس أيمن الأزهري."
         ld = {"@context":"https://schema.org","@type":"ImageObject","contentUrl":iurl,"inLanguage":"ar",
@@ -399,7 +400,7 @@ def main():
             if nx: b += f'      <a href="/photos/{nx[0]}.html" rel="next">← التالية</a>\n'
             b += '    </nav>\n'
         b += '    <a class="vp-back" href="/#photosec">→ رجوع للصفحة الرئيسية</a>'
-        files[f"{s}.html"] = page(title, md, url, iurl, "website", ld, b)
+        files[f"{s}.html"] = page(ptitle, md, url, iurl, "website", ld, b)
         urls.append(url)
         simgs[url] = (iurl, title)
     write_dir("photos", files)
