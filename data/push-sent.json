@@ -7,5 +7,154 @@
     "3"
   ],
   "last_attempt": "2026-12-04 14:38",
-  "last_result": "sent"
+  "last_result": "sent",
+  "diag": {
+    "count": 28,
+    "newest": [
+      {
+        "id": "208af45f-d2f6-4622-97f6-c7d2936dc7bd",
+        "device_model": "Win32",
+        "device_os": "161",
+        "language": "ar",
+        "created_at": 1797058247,
+        "last_active": 1797058247,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "0a4c20c4-d02c-4306-9087-490cc8e879f4",
+        "device_model": "Win32",
+        "device_os": "161",
+        "language": "ar",
+        "created_at": 1796539439,
+        "last_active": 1796540114,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 1,
+        "timezone": 0
+      },
+      {
+        "id": "35a77016-67e8-4228-aa3a-2b5bce25ebcb",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "language": "ar",
+        "created_at": 1796474581,
+        "last_active": 1796474581,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "4c026666-cdde-41d5-9f6f-c30683f36cf2",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "language": "ar",
+        "created_at": 1796469290,
+        "last_active": 1796469290,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "ae86ee98-7ddd-4c9f-a15f-f1375bffed57",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "language": "en",
+        "created_at": 1796466181,
+        "last_active": 1796466181,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "13740051-b1d5-4dc0-b928-d11fe4317044",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "language": "en",
+        "created_at": 1796466015,
+        "last_active": 1796466015,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "1baf44b5-ce76-4943-be44-eca1f4613030",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "language": "en",
+        "created_at": 1796465548,
+        "last_active": 1796465548,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "668afbea-a1d7-4b95-9789-65e461952eea",
+        "device_model": "Linux x86_64",
+        "device_os": "157",
+        "language": "en",
+        "created_at": 1796465246,
+        "last_active": 1796465246,
+        "notification_types": null,
+        "invalid_identifier": false,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "f25eb7c0-846e-491f-a6b6-7c66bc3fcf22",
+        "device_model": "Win32",
+        "device_os": "161",
+        "language": "ar",
+        "created_at": 1796457188,
+        "last_active": 1796457188,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "5460386f-bc3c-4c9f-985b-6b3e580d269e",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "language": "ar",
+        "created_at": 1796366419,
+        "last_active": 1796366419,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "606f7624-3d0a-4d0b-8330-ebf2d07e83d2",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "language": "ar",
+        "created_at": 1796366341,
+        "last_active": 1796366341,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 0,
+        "timezone": 0
+      },
+      {
+        "id": "f880535f-13b7-49ac-8b27-05b7087a8b22",
+        "device_model": "Linux armv81",
+        "device_os": "158",
+        "language": "ar",
+        "created_at": 1796309550,
+        "last_active": 1796364485,
+        "notification_types": null,
+        "invalid_identifier": true,
+        "session_count": 2,
+        "timezone": 0
+      }
+    ]
+  }
 }
