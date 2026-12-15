@@ -358,23 +358,37 @@ def main():
     # ---- videos
     seen, vids = set(), []
     for v in load("videos.json", "videos"):
-        s = slugify(v.get("file"))
-        if s and v.get("file"): vids.append((uniq(s, seen), v))
+        vraw0 = ((v.get("file_url") or "") if re.match(r"^https?://", (v.get("file_url") or "").strip()) else (v.get("file") or "")).strip()
+        if re.match(r"^https?://", vraw0):
+            base = os.path.basename(vraw0.split("?")[0].split("#")[0])
+            s = slugify(os.path.splitext(base)[0] or v.get("title") or "")
+        else:
+            s = slugify(v.get("file"))
+        if s and vraw0: vids.append((uniq(s, seen), v))
     files = {}
     for i, (slug, v) in enumerate(vids):
         title = (v.get("title") or "").strip() or "فيديو"
         desc = (v.get("description") or "").strip()
-        vrel = v["file"].lstrip("/"); prel = (v.get("poster") or "").lstrip("/")
-        vurl = f"{SITE}/{vrel}"; purl = f"{SITE}/{prel}" if prel else f"{SITE}/img/og-sq.jpg"
+        # file may be a repo-relative path or a full https URL (e.g. a GitHub Release asset)
+        vraw = (v.get("file") or "").strip()
+        furl = (v.get("file_url") or "").strip()
+        if re.match(r"^https?://", furl): vraw = furl
+        ext_video = bool(re.match(r"^https?://", vraw))
+        vrel = "" if ext_video else vraw.lstrip("/")
+        vurl = vraw if ext_video else f"{SITE}/{vrel}"
+        prel = (v.get("poster") or "").strip()
+        if re.match(r"^https?://", prel): purl = prel
+        else: purl = f"{SITE}/{prel.lstrip('/')}" if prel else f"{SITE}/img/og-sq.jpg"
         url = f"{SITE}/videos/{slug}.html"
         md = f"فيديو: {title}" + (" — " + desc[:140] if desc else " — من موقع فارس أيمن الأزهري، توعية دينية.")
         ld = {"@context":"https://schema.org","@type":"VideoObject","name":title,"thumbnailUrl":purl,
               "contentUrl":vurl,"inLanguage":"ar","author":{"@type":"Person","name":SUFFIX,"url":SITE+"/"}}
         ld["description"] = desc or md
-        ud = upload_date(vrel)
-        if ud: ld["uploadDate"] = ud
-        dur = video_duration_iso(os.path.join(ROOT, vrel))
-        if dur: ld["duration"] = dur
+        if vrel:
+            ud = upload_date(vrel)
+            if ud: ld["uploadDate"] = ud
+            dur = video_duration_iso(os.path.join(ROOT, vrel))
+            if dur: ld["duration"] = dur
         b = f'    <h2 class="vp-title">{video_title_html(title, v)}</h2>\n'
         b += f'    <video class="vp-video" controls playsinline preload="metadata" poster="{purl}" src="{vurl}"></video>\n'
         if desc: b += f'    <p class="vp-text">{linkify(desc)}</p>\n'

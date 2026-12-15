@@ -32,7 +32,10 @@ for name in sorted(os.listdir(data_dir)):
     except Exception as e:
         print("cannot read", name, e, "- nothing deleted"); sys.exit(0)
     for s in strings(d):
-        s = s.strip().split("?")[0].split("#")[0].lstrip("/")
+        s = s.strip()
+        if s.lower().startswith(("http://", "https://")):
+            continue  # external media (e.g. a GitHub Release asset) - nothing local to keep
+        s = s.split("?")[0].split("#")[0].lstrip("/")
         if s: refs.add(s)
 
 found, orphans = [], []
